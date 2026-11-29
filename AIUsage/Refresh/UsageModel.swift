@@ -84,7 +84,7 @@ final class UsageModel: ObservableObject {
     }
 
     func addManual(path: String) {
-        let isClaude = FileManager.default.fileExists(atPath: "\(path)/.claude.json")
+        let isClaude = FileManager.default.fileExists(atPath: AccountDiscovery.claudeConfigFile(dir: path))
         let isCodex = FileManager.default.fileExists(atPath: "\(path)/auth.json")
         guard isClaude || isCodex, !accounts.contains(where: { $0.id == path }) else { return }
         let p: ProviderKind = isClaude ? .claude : .codex

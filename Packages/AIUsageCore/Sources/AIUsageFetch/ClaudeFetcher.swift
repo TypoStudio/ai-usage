@@ -9,7 +9,7 @@ public enum ClaudeFetcher {
     }
 
     public static func email(dir: String) -> String? {
-        guard let d = FileManager.default.contents(atPath: "\(dir)/.claude.json"),
+        guard let d = FileManager.default.contents(atPath: AccountDiscovery.claudeConfigFile(dir: dir)),
               let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
         return (o["oauthAccount"] as? [String: Any])?["emailAddress"] as? String
     }

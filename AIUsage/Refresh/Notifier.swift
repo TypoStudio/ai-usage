@@ -71,7 +71,7 @@ enum AccountCommand {
     static func command(for u: AccountUsage) -> String {
         let dir = u.id.replacingOccurrences(of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~")
         switch u.provider {
-        case .claude: return "CLAUDE_CONFIG_DIR=\(dir) claude"
+        case .claude: return AccountDiscovery.isDefaultClaudeDir(u.id) ? "claude" : "CLAUDE_CONFIG_DIR=\(dir) claude"
         case .codex: return "CODEX_HOME=\(dir) codex login"
         case .antigravity: return "agy"
         }

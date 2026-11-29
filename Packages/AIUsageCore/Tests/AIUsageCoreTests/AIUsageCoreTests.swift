@@ -78,10 +78,12 @@ import Testing
     // `printf %s /tmp/x | shasum -a 256 | cut -c1-8` 과 같아야 한다
     let svc = AccountDiscovery.claudeKeychainService(configDir: "/tmp/x")
     #expect(svc == "Claude Code-credentials-2e56aa36")
+    #expect(AccountDiscovery.claudeKeychainService(configDir: "/Users/a/.claude") == "Claude Code-credentials")
 }
 
 @Test func labels() {
     #expect(AccountDiscovery.defaultLabel(provider: .claude, path: "/Users/a/.claude-two") == "cld2")
+    #expect(AccountDiscovery.defaultLabel(provider: .claude, path: "/Users/a/.claude") == "cld")
     #expect(AccountDiscovery.defaultLabel(provider: .codex, path: "/Users/a/.codex-lms") == "cdx-lms")
 }
 
@@ -159,4 +161,23 @@ import Testing
 
 @Test func antigravityDiscoveryAndLabel() {
     #expect(AccountDiscovery.defaultLabel(provider: .antigravity, path: "/Users/a/.gemini") == "agy")
+}
+
+@Test func discoversDefaultClaudeDir() throws {
+    let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: home) }
+    let dir = home.appendingPathComponent(".claude")
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    #expect(AccountDiscovery.discover(home: home).isEmpty)  // ~/.claude.json 없음
+    FileManager.default.createFile(atPath: home.appendingPathComponent(".claude.json").path, contents: Data())
+    #expect(AccountDiscovery.discover(home: home).map(\.path) == [dir.path])
+    #expect(AccountDiscovery.claudeConfigFile(dir: dir.path) == home.appendingPathComponent(".claude.json").path)
+
+    // 설정 마법사 이후처럼 ~/.claude 가 계정 디렉토리 링크면 중복으로 잡지 않는다
+    try FileManager.default.removeItem(at: dir)
+    let one = home.appendingPathComponent(".claude-one")
+    try FileManager.default.createDirectory(at: one, withIntermediateDirectories: true)
+    FileManager.default.createFile(atPath: one.appendingPathComponent(".claude.json").path, contents: Data())
+    try FileManager.default.createSymbolicLink(at: dir, withDestinationURL: one)
+    #expect(AccountDiscovery.discover(home: home).map(\.path) == [one.path])
 }

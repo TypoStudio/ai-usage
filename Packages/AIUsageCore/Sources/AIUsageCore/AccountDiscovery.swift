@@ -7,6 +7,7 @@ public struct DiscoveredAccount: Sendable, Hashable {
 }
 
 public enum AccountDiscovery {
+    /// 기본 `~/.claude`(링크가 아닌 실제 디렉토리이고 `~/.claude.json` 이 있을 때),
     /// `~/.claude-*` 중 `.claude.json` 이 있는 것, `~/.codex-*` 중 `auth.json` 이 있는 것,
     /// Antigravity CLI(`agy`)는 `~/.gemini/antigravity-cli` 가 있으면 `~/.gemini` 하나.
     /// 순서: one, two, three… 숫자 단어 먼저, 나머지는 이름순.
@@ -20,6 +21,14 @@ public enum AccountDiscovery {
                     result.append(DiscoveredAccount(provider: p, path: dir.path))
                 }
                 continue
+            }
+            if p == .claude {
+                let dir = home.appendingPathComponent(".claude")
+                let isRealDir = (try? dir.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]))
+                    .map { $0.isDirectory == true && $0.isSymbolicLink != true } ?? false
+                if isRealDir, FileManager.default.fileExists(atPath: claudeConfigFile(dir: dir.path)) {
+                    result.append(DiscoveredAccount(provider: p, path: dir.path))
+                }
             }
             let prefix = p == .claude ? ".claude-" : ".codex-"
             let marker = p == .claude ? ".claude.json" : "auth.json"
@@ -38,17 +47,33 @@ public enum AccountDiscovery {
         return "1" + suffix
     }
 
-    /// `~/.claude-two` → `cld2`, `~/.codex-lms` → `cdx-lms`, Antigravity 는 `agy`
+    /// `CLAUDE_CONFIG_DIR` 없이 쓰는 기본 디렉토리(`~/.claude`)인지
+    public static func isDefaultClaudeDir(_ path: String) -> Bool {
+        (path as NSString).lastPathComponent == ".claude"
+    }
+
+    /// 기본 `~/.claude` 는 로그인 정보를 디렉토리 안이 아니라 `~/.claude.json` 에 둔다.
+    public static func claudeConfigFile(dir: String) -> String {
+        let inside = "\(dir)/.claude.json"
+        if isDefaultClaudeDir(dir), !FileManager.default.fileExists(atPath: inside) {
+            return ((dir as NSString).deletingLastPathComponent as NSString).appendingPathComponent(".claude.json")
+        }
+        return inside
+    }
+
+    /// `~/.claude` → `cld`, `~/.claude-two` → `cld2`, `~/.codex-lms` → `cdx-lms`, Antigravity 는 `agy`
     public static func defaultLabel(provider: ProviderKind, path: String) -> String {
-        if provider == .antigravity { return provider.labelPrefix }
+        if provider == .antigravity || (provider == .claude && isDefaultClaudeDir(path)) { return provider.labelPrefix }
         let base = (path as NSString).lastPathComponent
         let suffix = base.split(separator: "-", maxSplits: 1).dropFirst().first.map(String.init) ?? base
         if let i = numberWords.firstIndex(of: suffix) { return "\(provider.labelPrefix)\(i + 1)" }
         return "\(provider.labelPrefix)-\(suffix)"
     }
 
-    /// Claude Code 가 쓰는 키체인 서비스명: `Claude Code-credentials-<sha256(절대경로) 앞 8 hex>`
+    /// Claude Code 가 쓰는 키체인 서비스명: `Claude Code-credentials-<sha256(절대경로) 앞 8 hex>`.
+    /// 기본 `~/.claude`(`CLAUDE_CONFIG_DIR` 없음)는 접미사 없이 `Claude Code-credentials`.
     public static func claudeKeychainService(configDir: String) -> String {
+        if isDefaultClaudeDir(configDir) { return "Claude Code-credentials" }
         let hash = SHA256.hash(data: Data(configDir.utf8)).map { String(format: "%02x", $0) }.joined()
         return "Claude Code-credentials-\(hash.prefix(8))"
     }
