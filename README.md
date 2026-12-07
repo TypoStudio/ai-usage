@@ -26,6 +26,7 @@ A macOS **desktop widget** that shows the usage limits of several **Claude Code*
 
 - 💍 **One gauge per account, three rings per gauge** — outer = 5-hour limit, middle = weekly limit, inner = weekly Fable limit. Codex has 5-hour and 7-day rings.
 - 🧩 **Separate Claude Code and Codex widgets** — small (one account), medium (three accounts), and large (three accounts with numbers).
+- 🧮 **All accounts in one widget** — the **All Accounts Usage** widget shows every Claude Code, Codex, and Antigravity account together (up to four).
 - 🔴 **Alert colors** — a ring turns red past your threshold (default 90%). A dashed gray gauge means the token expired or the request failed.
 - 🔎 **Auto-discovery** — finds the default `~/.claude` and `~/.codex` plus `~/.claude-*` and `~/.codex-*` config directories. Turn accounts on or off, reorder, or delete them in Settings.
 - 🗂️ **Authentication environments** — create separate Claude Code or Codex account folders in Settings, with shared preferences, a change preview, and a backup before setup. New environments appear in the account list before login.
@@ -161,6 +162,7 @@ If you like this app, you can support it with a cup of coffee ☕
 
 - 💍 **계정마다 게이지 하나, 게이지마다 링 3개** — 바깥 = 5시간 한도, 가운데 = 주간 한도, 안쪽 = 주간 Fable 한도. Codex는 5시간·7일 링입니다.
 - 🧩 **Claude Code·Codex 위젯 따로** — small(계정 1개), medium(계정 3개), large(계정 3개 + 숫자).
+- 🧮 **전체 계정 위젯** — **전체 계정 사용량** 위젯 하나에 Claude Code·Codex·Antigravity 계정을 함께 보여 줍니다(최대 4개).
 - 🔴 **경고 색** — 임계치(기본 90%)를 넘은 링은 빨갛게 바뀝니다. 회색 점선 게이지는 토큰 만료나 요청 실패입니다.
 - 🔎 **계정 자동 탐지** — 기본 `~/.claude`·`~/.codex`와 `~/.claude-*`, `~/.codex-*` 설정 디렉토리를 찾습니다. 설정에서 켜고 끄고, 순서를 바꾸고, 삭제할 수 있습니다.
 - 🗂️ **인증 환경 생성** — 설정에서 Claude Code·Codex의 계정별 폴더와 공통 설정을 구성합니다. 변경 미리보기와 백업을 제공하며, 로그인 전에도 새 환경을 계정 목록에 표시합니다.
