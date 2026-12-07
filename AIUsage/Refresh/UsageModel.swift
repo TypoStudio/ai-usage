@@ -87,6 +87,7 @@ final class UsageModel: ObservableObject {
         let isClaude = FileManager.default.fileExists(atPath: AccountDiscovery.claudeConfigFile(dir: path))
         let isCodex = FileManager.default.fileExists(atPath: "\(path)/auth.json")
         guard isClaude || isCodex, !accounts.contains(where: { $0.id == path }) else { return }
+        AccountStore.removed.remove(path)
         let p: ProviderKind = isClaude ? .claude : .codex
         updateAccounts(accounts + [AccountConfig(id: path, provider: p,
                                                  label: AccountDiscovery.defaultLabel(provider: p, path: path),
@@ -97,6 +98,7 @@ final class UsageModel: ObservableObject {
     /// 새 환경은 로그인 전에도 목록에 남겨 두며, 프로바이더를 파일 내용에서 추측하지 않는다.
     func registerSetupAccounts(paths: [String], provider: ProviderKind) {
         var updated = accounts
+        AccountStore.removed.subtract(paths)
         for path in paths {
             if let index = updated.firstIndex(where: { $0.id == path }) {
                 updated[index].manual = true
@@ -122,6 +124,24 @@ final class UsageModel: ObservableObject {
     func endAuthenticationSetup() {
         authenticationSetupCount = max(0, authenticationSetupCount - 1)
         if authenticationSetupCount == 0 { refresh() }
+    }
+
+    /// 계정을 목록에서 지운다. 다시 탐지해도 돌아오지 않게 기억하고, 앱이 저장한 토큰·표시 값을 정리한다.
+    /// CLI 의 설정 디렉토리와 원본 로그인 정보는 지우지 않는다.
+    func removeAccount(_ id: String) {
+        guard let config = accounts.first(where: { $0.id == id }) else { return }
+        if !isDemo { AccountStore.removed.insert(id) }
+        usages[id] = nil
+        rawResponses[id] = nil
+        backoff[id] = nil
+        updateAccounts(accounts.filter { $0.id != id })
+        if isDemo { return }
+        Notifier.evaluate(enabledAccounts.map(usage(for:)))
+        // 진행 중인 갱신이 토큰을 다시 쓰지 않도록 끝난 뒤에 지운다
+        Task {
+            if isRefreshing { await withCheckedContinuation { refreshWaiters.append($0) } }
+            await AccountFetcher.removeStoredCredentials(provider: config.provider, dir: id)
+        }
     }
 
     func hide(_ id: String) {

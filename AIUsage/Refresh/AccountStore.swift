@@ -21,6 +21,7 @@ enum Prefs {
     static let codexPath = "codexPath"
     static let agyPath = "agyPath"
     static let accounts = "accounts"
+    static let removedAccounts = "removedAccounts"   // 사용자가 지운 탐지 계정 경로 — 다시 탐지해도 되살리지 않는다
     static let providerOrder = "providerOrder"       // 상세 창·설정의 프로바이더 섹션 순서 (rawValue 배열)
     static let firedAlerts = "firedAlerts"
     static let launchAtLoginInitialized = "launchAtLoginInitialized"
@@ -43,15 +44,21 @@ enum AccountStore {
         UserDefaults.standard.set(try? JSONEncoder().encode(accounts), forKey: Prefs.accounts)
     }
 
+    /// 사용자가 지운 계정 경로. `경로 추가…`·인증 환경 설정으로 다시 넣으면 빠진다.
+    static var removed: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Prefs.removedAccounts) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: Prefs.removedAccounts) }
+    }
+
     /// 게이지에 들어가는 계정 수. 새로 탐지된 계정은 프로바이더별로 이 수까지만 켜진 채 들어온다.
     static let defaultEnabledPerProvider = 3
 
-    /// 저장된 목록에 새로 탐지된 디렉토리를 뒤에 붙이고, 사라진 탐지 항목은 뺀다.
-    static func merge(_ saved: [AccountConfig], discovered: [DiscoveredAccount]) -> [AccountConfig] {
+    /// 저장된 목록에 새로 탐지된 디렉토리를 뒤에 붙이고, 사라진 탐지 항목은 뺀다. 사용자가 지운 경로는 붙이지 않는다.
+    static func merge(_ saved: [AccountConfig], discovered: [DiscoveredAccount], removed: Set<String> = AccountStore.removed) -> [AccountConfig] {
         let found = Set(discovered.map(\.path))
         var result = saved.filter { $0.manual || found.contains($0.id) }
         let known = Set(result.map(\.id))
-        for d in discovered where !known.contains(d.path) {
+        for d in discovered where !known.contains(d.path) && !removed.contains(d.path) {
             let enabledCount = result.filter { $0.provider == d.provider && $0.enabled }.count
             result.append(AccountConfig(id: d.path, provider: d.provider,
                                         label: AccountDiscovery.defaultLabel(provider: d.provider, path: d.path),

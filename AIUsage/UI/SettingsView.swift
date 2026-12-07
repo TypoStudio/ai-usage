@@ -20,6 +20,7 @@ struct SettingsView: View {
 private struct AccountsTab: View {
     @EnvironmentObject private var model: UsageModel
     @State private var showingSetup = false
+    @State private var pendingRemoval: AccountConfig?
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -52,6 +53,16 @@ private struct AccountsTab: View {
         }
         .padding()
         .sheet(isPresented: $showingSetup) { AuthenticationSetupView() }
+        .confirmationDialog(
+            "‘\(pendingRemoval?.label ?? "")’ 계정을 삭제할까요?",
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            presenting: pendingRemoval
+        ) { a in
+            Button("삭제", role: .destructive) { model.removeAccount(a.id) }
+            Button("취소", role: .cancel) {}
+        } message: { _ in
+            Text("목록에서 빼고 앱이 저장한 토큰을 지웁니다. 다시 탐지해도 돌아오지 않으며, ‘경로 추가…’로 다시 넣을 수 있습니다. 설정 디렉토리와 CLI 로그인 정보는 그대로 둡니다.")
+        }
     }
 
     private func row(_ a: AccountConfig) -> some View {
@@ -64,11 +75,10 @@ private struct AccountsTab: View {
                 Text(u.email ?? (u.error ?? "")).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            if a.manual {
-                Button { model.updateAccounts(model.accounts.filter { $0.id != a.id }) } label: { Image(systemName: "minus.circle") }
-                    .buttonStyle(.borderless)
-            }
+            Button { pendingRemoval = a } label: { Image(systemName: "minus.circle") }
+                .buttonStyle(.borderless).help("삭제")
         }
+        .contextMenu { Button("삭제…", role: .destructive) { pendingRemoval = a } }
     }
 
     private func binding<T>(_ id: String, _ key: WritableKeyPath<AccountConfig, T>) -> Binding<T> {

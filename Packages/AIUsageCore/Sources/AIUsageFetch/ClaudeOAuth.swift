@@ -121,6 +121,11 @@ public enum ClaudeOAuth {
         guard status == 0 else { throw Failure.keychain(status) }
     }
 
+    /// 계정 삭제 시: 앱 전용 토큰을 지운다. Claude Code 의 키체인 항목·설정 디렉토리는 그대로 둔다.
+    public static func remove(dir: String) async {
+        await AppKeychain.delete(service: keychainService, account: dir)
+    }
+
     private static let encoder: JSONEncoder = { let e = JSONEncoder(); e.dateEncodingStrategy = .secondsSince1970; return e }()
     private static let decoder: JSONDecoder = { let d = JSONDecoder(); d.dateDecodingStrategy = .secondsSince1970; return d }()
 

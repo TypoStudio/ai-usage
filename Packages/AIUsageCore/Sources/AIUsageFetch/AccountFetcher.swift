@@ -22,6 +22,16 @@ public enum AccountFetcher {
         return await Versions(claude: c, codex: x, agy: a)
     }
 
+    /// 계정을 목록에서 지울 때 앱이 따로 저장해 둔 자격증명(앱 전용 키체인 항목)을 지운다.
+    /// CLI(Claude Code·Codex·agy)가 쓰는 원본 자격증명과 설정 디렉토리는 건드리지 않는다.
+    public static func removeStoredCredentials(provider: ProviderKind, dir: String) async {
+        switch provider {
+        case .claude: await ClaudeOAuth.remove(dir: dir)
+        case .antigravity: await AppKeychain.delete(service: AntigravityFetcher.cacheService, account: "antigravity")
+        case .codex: break
+        }
+    }
+
     public static func fetch(provider: ProviderKind, dir: String, versions: Versions) async -> FetchOutcome {
         switch provider {
         case .claude: return await fetchClaude(dir: dir, version: versions.claude)

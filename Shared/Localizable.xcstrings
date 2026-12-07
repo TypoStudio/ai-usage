@@ -446,6 +446,22 @@
     "© 2026 TypoStudio": {
       "shouldTranslate": false
     },
+    "‘%@’ 계정을 삭제할까요?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the account ‘%@’?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント「%@」を削除しますか？"
+          }
+        }
+      }
+    },
     "갱신": {
       "localizations": {
         "en": {
@@ -878,6 +894,22 @@
         }
       }
     },
+    "목록에서 빼고 앱이 저장한 토큰을 지웁니다. 다시 탐지해도 돌아오지 않으며, ‘경로 추가…’로 다시 넣을 수 있습니다. 설정 디렉토리와 CLI 로그인 정보는 그대로 둡니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes it from the list and deletes the token stored by the app. It won't come back on Rediscover; you can add it again with ‘Add Path…’. The config directory and the CLI's login are kept."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストから外し、アプリが保存したトークンを削除します。再検出しても戻りません。「パスを追加…」で再度追加できます。設定ディレクトリと CLI のログイン情報はそのまま残ります。"
+          }
+        }
+      }
+    },
     "미리보기": {
       "localizations": {
         "en": {
@@ -1002,6 +1034,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザでこのアカウント（%@）にログインするとコードが表示されます。そのコードを下に貼り付けてください。一度ログインすればアプリがトークンを自動で更新します。"
+          }
+        }
+      }
+    },
+    "삭제": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "삭제…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除…"
           }
         }
       }
