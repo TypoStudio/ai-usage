@@ -14,4 +14,10 @@ public enum AppKeychain {
         let cmd = "add-generic-password -U -a \"\(account)\" -s \"\(service)\" -X \(hex)\n"
         return await Shell.run("/usr/bin/security", ["-i"], input: Data(cmd.utf8), timeout: 15).status
     }
+
+    /// 항목을 지운다. 없으면 아무 일도 하지 않는다.
+    @discardableResult
+    public static func delete(service: String, account: String) async -> Bool {
+        await Shell.run("/usr/bin/security", ["delete-generic-password", "-s", service, "-a", account], timeout: 10).status == 0
+    }
 }
