@@ -8,6 +8,18 @@ struct AIUsageWidgetBundle: WidgetBundle {
         ClaudeUsageWidget()
         CodexUsageWidget()
         AntigravityUsageWidget()
+        AllAccountsUsageWidget()
+    }
+}
+
+/// 모든 프로바이더의 계정을 한 위젯에. 계정 선택 없이 설정 순서(Claude → Codex → Antigravity)로 보여 준다.
+struct AllAccountsUsageWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "AllAccountsUsageWidget", provider: AllAccountsTimelineProvider()) { UsageWidgetView(entry: $0) }
+            .configurationDisplayName("전체 계정 사용량")
+            .description("Claude Code·Codex·Antigravity 계정을 한 위젯에. 계정마다 링 게이지 하나.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
     }
 }
 
@@ -53,8 +65,11 @@ struct UsageWidgetView: View {
             .padding(14)
             .foregroundStyle(.white)
             .containerBackground(Color.black, for: .widget)
-            .widgetURL(URL(string: "aiusage://open?provider=\(entry.provider.rawValue)"))
+            .widgetURL(URL(string: entry.provider.map { "aiusage://open?provider=\($0.rawValue)" } ?? "aiusage://open"))
     }
+
+    /// 통합 위젯은 프로바이더 셋을 한 번에 보여야 하므로 4개까지
+    private var maxAccounts: Int { entry.provider == nil ? 4 : 3 }
 
     @ViewBuilder
     private var content: some View {
@@ -67,7 +82,7 @@ struct UsageWidgetView: View {
             }
         } else {
             switch family {
-            case .systemSmall: small
+            case .systemSmall: if entry.provider == nil { smallGrid } else { small }
             case .systemLarge: large
             default: medium
             }
@@ -76,7 +91,7 @@ struct UsageWidgetView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(entry.provider.title).font(.caption.weight(.semibold))
+            Text(entry.provider?.title ?? String(localized: "AI 사용량")).font(.caption.weight(.semibold))
             Spacer(minLength: 4)
             if entry.isStale {
                 Text("앱 실행 필요").font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
@@ -93,6 +108,26 @@ struct UsageWidgetView: View {
             header
             RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
             caption(a)
+        }
+    }
+
+    /// 통합 위젯 small: 2×2 작은 게이지
+    private var smallGrid: some View {
+        let list = Array(entry.accounts.prefix(4))
+        let rows = stride(from: 0, to: list.count, by: 2).map { Array(list[$0..<min($0 + 2, list.count)]) }
+        return VStack(spacing: 4) {
+            header
+            ForEach(rows.indices, id: \.self) { r in
+                HStack(spacing: 6) {
+                    ForEach(rows[r]) { a in
+                        VStack(spacing: 2) {
+                            RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
+                            caption(a)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
         }
     }
 
@@ -113,7 +148,7 @@ struct UsageWidgetView: View {
         VStack(spacing: 8) {
             header
             HStack(spacing: 10) {
-                ForEach(Array(entry.accounts.prefix(3))) { a in
+                ForEach(Array(entry.accounts.prefix(maxAccounts))) { a in
                     VStack(spacing: 4) {
                         RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
                         caption(a)
@@ -127,9 +162,10 @@ struct UsageWidgetView: View {
     private var large: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            ForEach(Array(entry.accounts.prefix(3))) { a in
+            ForEach(Array(entry.accounts.prefix(maxAccounts))) { a in
                 HStack(spacing: 12) {
-                    RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold).frame(width: 92, height: 92)
+                    let ring: CGFloat = entry.accounts.count > 3 ? 70 : 92
+                    RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold).frame(width: ring, height: ring)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
                             Text(a.label).font(.caption.monospaced().weight(.semibold))

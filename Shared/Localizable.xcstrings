@@ -155,6 +155,22 @@
         }
       }
     },
+    "AI 사용량": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Usage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Usage"
+          }
+        }
+      }
+    },
     "Antigravity 계정": {
       "localizations": {
         "en": {
@@ -231,6 +247,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code 使用量"
+          }
+        }
+      }
+    },
+    "Claude Code·Codex·Antigravity 계정을 한 위젯에. 계정마다 링 게이지 하나.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex and Antigravity accounts in one widget. One ring gauge per account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code・Codex・Antigravity のアカウントを1つのウィジェットに。アカウントごとにリングゲージ1つ。"
           }
         }
       }
@@ -1674,6 +1706,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "適用中…"
+          }
+        }
+      }
+    },
+    "전체 계정 사용량": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Accounts Usage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全アカウントの使用量"
           }
         }
       }

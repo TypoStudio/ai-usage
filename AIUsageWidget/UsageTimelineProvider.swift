@@ -3,11 +3,18 @@ import WidgetKit
 
 struct UsageEntry: TimelineEntry {
     var date: Date
-    var provider: ProviderKind
+    /// nil = 모든 프로바이더의 계정을 함께 보여 주는 통합 위젯
+    var provider: ProviderKind?
     var snapshot: Snapshot
     var selectedAccountID: String?
 
-    var accounts: [AccountUsage] { snapshot.accounts(for: provider) }
+    var accounts: [AccountUsage] {
+        guard let provider else {
+            // 프로바이더 순서(Claude → Codex → Antigravity), 그 안에서는 스냅샷 순서
+            return ProviderKind.allCases.flatMap { snapshot.accounts(for: $0) }
+        }
+        return snapshot.accounts(for: provider)
+    }
     /// 앱이 갱신 주기보다 한참 오래 스냅샷을 안 썼으면 앱이 꺼진 것으로 본다
     var isStale: Bool { date.timeIntervalSince(snapshot.updatedAt) > snapshot.staleAfter }
     var selectedAccount: AccountUsage? {
@@ -40,7 +47,34 @@ struct UsageTimelineProvider<Intent: ProviderAccountIntent>: AppIntentTimelinePr
     }
 }
 
+/// 설정 없는 통합 위젯. 계정을 고르지 않고 모든 계정을 보여 준다.
+struct AllAccountsTimelineProvider: TimelineProvider {
+    func placeholder(in context: Context) -> UsageEntry {
+        UsageEntry(date: Date(), provider: nil, snapshot: .placeholderAll)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (UsageEntry) -> Void) {
+        let s = SnapshotStore.load()
+        let snap = context.isPreview && s.accounts.isEmpty ? .placeholderAll : s
+        completion(UsageEntry(date: Date(), provider: nil, snapshot: snap))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<UsageEntry>) -> Void) {
+        let s = SnapshotStore.load()
+        let now = Date()
+        var entries = [UsageEntry(date: now, provider: nil, snapshot: s)]
+        let staleAt = s.updatedAt.addingTimeInterval(s.staleAfter + 1)
+        if staleAt > now { entries.append(UsageEntry(date: staleAt, provider: nil, snapshot: s)) }
+        completion(Timeline(entries: entries, policy: .never))
+    }
+}
+
 extension Snapshot {
+    /// 프로바이더마다 첫 계정 하나씩
+    static var placeholderAll: Snapshot {
+        Snapshot(updatedAt: Date(), accounts: ProviderKind.allCases.compactMap { placeholder($0).accounts.first })
+    }
+
     static func placeholder(_ p: ProviderKind) -> Snapshot {
         let names: [(String, RingSlot)] = switch p {
         case .claude: [("session", .outer), ("weekly_all", .middle), ("weekly/Fable", .inner)]
