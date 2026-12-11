@@ -46,16 +46,17 @@ struct HourlyCharts: View {
             let domain = first.start...max(last.end, first.start.addingTimeInterval(step * 8))
             VStack(alignment: .leading, spacing: 10) {
                 readout
-                title(unitTitle(percent: true), "합계 \(Self.percent(buckets.reduce(0) { $0 + $1.percent }))")
-                chart(domain, label: Self.percent) { b in
-                    bar(b, from: 0, to: b.recorded, color)
-                    bar(b, from: b.recorded, to: b.percent, color.opacity(0.45))
+                HStack {
+                    Text(unitTitle)
+                    Text(verbatim: Self.percent(percentTotal)).monospacedDigit()
+                    Spacer()
+                    if hasLogs {
+                        if loading { ProgressView().controlSize(.mini) }
+                        Text("토큰 소비량 \(UsageFormat.tokens(tokenTotal))").monospacedDigit()
+                    }
                 }
-                if hasLogs {
-                    title(unitTitle(percent: false), "합계 \(UsageFormat.tokens(buckets.reduce(0) { $0 + $1.tokens }))")
-                    chart(domain, label: { UsageFormat.tokens(Int($0)) }) { b in bar(b, from: 0, to: Double(b.tokens), color) }
-                        .overlay { if loading { ProgressView().controlSize(.small) } }
-                }
+                .font(.callout).foregroundStyle(.secondary)
+                chart(domain, color)
                 notes
             }
         }
@@ -63,21 +64,15 @@ struct HourlyCharts: View {
 
     private static func percent(_ p: Double) -> String { String(format: p >= 10 || p == 0 ? "%.0f%%" : "%.1f%%", p) }
 
-    private func unitTitle(percent: Bool) -> LocalizedStringKey {
-        switch step {
-        case ..<3600: return percent ? "30분별 사용률" : "30분별 토큰 소비량"
-        case ..<86400: return percent ? "시간별 사용률" : "시간별 토큰 소비량"
-        default: return percent ? "일별 사용률" : "일별 토큰 소비량"
-        }
-    }
+    private var percentTotal: Double { buckets.reduce(0) { $0 + $1.percent } }
+    private var tokenTotal: Int { buckets.reduce(0) { $0 + $1.tokens } }
 
-    private func title(_ t: LocalizedStringKey, _ total: LocalizedStringKey) -> some View {
-        HStack {
-            Text(t)
-            Spacer()
-            Text(total).monospacedDigit()
+    private var unitTitle: LocalizedStringKey {
+        switch step {
+        case ..<3600: return "30분별 사용률"
+        case ..<86400: return "시간별 사용률"
+        default: return "일별 사용률"
         }
-        .font(.callout).foregroundStyle(.secondary)
     }
 
     private func bar(_ b: UsageBucket, from: Double, to: Double, _ color: Color) -> some ChartContent {
@@ -88,15 +83,34 @@ struct HourlyCharts: View {
             .opacity(hoveredBucket == nil || hoveredBucket == b ? 1 : 0.4)
     }
 
-    private func chart(_ domain: ClosedRange<Date>, label: @escaping (Double) -> String,
-                       @ChartContentBuilder bars: @escaping (UsageBucket) -> some ChartContent) -> some View {
-        Chart { ForEach(buckets, id: \.start) { bars($0) } }
+    /// 막대 하나에 눈금 둘: 왼쪽 사용률, 오른쪽은 이번 기간 평균(토큰 합계 ÷ 사용률 합계)으로 환산한 토큰.
+    /// 사용률이 아직 0% 면 토큰으로 그리고 오른쪽 눈금만 둔다.
+    private func chart(_ domain: ClosedRange<Date>, _ color: Color) -> some View {
+        let byPercent = percentTotal > 0
+        let tokensPerUnit = byPercent ? Double(tokenTotal) / percentTotal : 1
+        return Chart {
+            ForEach(buckets, id: \.start) { b in
+                if byPercent {
+                    bar(b, from: 0, to: b.recorded, color)
+                    bar(b, from: b.recorded, to: b.percent, color.opacity(0.45))
+                } else {
+                    bar(b, from: 0, to: Double(b.tokens), color)
+                }
+            }
+        }
             .chartXScale(domain: domain)
             .chartYAxis {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { v in
-                    AxisGridLine().foregroundStyle(Self.grid)
-                    // 두 차트의 가로축이 맞도록 눈금 글자 폭을 고정한다
-                    AxisValueLabel { if let y = v.as(Double.self) { Text(verbatim: label(y)).frame(width: 44, alignment: .trailing) } }
+                if byPercent {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { v in
+                        AxisGridLine().foregroundStyle(Self.grid)
+                        AxisValueLabel { if let y = v.as(Double.self) { Text(verbatim: Self.percent(y)) } }
+                    }
+                }
+                if tokenTotal > 0 {
+                    AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
+                        if !byPercent { AxisGridLine().foregroundStyle(Self.grid) }
+                        AxisValueLabel { if let y = v.as(Double.self) { Text(verbatim: UsageFormat.tokens(Int(y * tokensPerUnit))) } }
+                    }
                 }
             }
             .chartXAxis {
@@ -117,7 +131,7 @@ struct HourlyCharts: View {
                     }
                 }
             }
-            .frame(height: 96)
+            .frame(height: 130)
     }
 
     /// 마우스를 올린 막대의 값. 자리를 고정해 올리고 내릴 때 그래프가 움직이지 않는다.
@@ -144,7 +158,7 @@ struct HourlyCharts: View {
                 Text("흐린 막대는 앱이 기록하기 전이라 토큰 비율로 나눈 추정치입니다.")
             }
             if hasLogs {
-                Text("토큰은 이 Mac의 로그 기준이며 캐시 읽기는 뺐습니다. 다른 기기나 웹에서 쓴 양은 들어가지 않습니다.")
+                Text("토큰은 이 Mac의 로그 기준이며 캐시 읽기는 뺐습니다. 다른 기기나 웹에서 쓴 양은 들어가지 않습니다. 오른쪽 눈금은 이번 기간 평균으로 환산한 값입니다.")
             }
         }
         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

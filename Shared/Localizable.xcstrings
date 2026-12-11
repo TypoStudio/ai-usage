@@ -152,22 +152,6 @@
         }
       }
     },
-    "30분별 토큰 소비량": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens per 30 min"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30分ごとのトークン消費量"
-          }
-        }
-      }
-    },
     "AI Usage": {
       "shouldTranslate": false
     },
@@ -1566,22 +1550,6 @@
         }
       }
     },
-    "시간별 토큰 소비량": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens per hour"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "時間ごとのトークン消費量"
-          }
-        }
-      }
-    },
     "실행": {
       "localizations": {
         "en": {
@@ -2026,22 +1994,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "日ごとの使用率"
-          }
-        }
-      }
-    },
-    "일별 토큰 소비량": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens per day"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日ごとのトークン消費量"
           }
         }
       }
@@ -2494,6 +2446,22 @@
         }
       }
     },
+    "토큰 소비량 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークン消費量 %@"
+          }
+        }
+      }
+    },
     "토큰 응답을 읽을 수 없습니다": {
       "localizations": {
         "en": {
@@ -2510,18 +2478,18 @@
         }
       }
     },
-    "토큰은 이 Mac의 로그 기준이며 캐시 읽기는 뺐습니다. 다른 기기나 웹에서 쓴 양은 들어가지 않습니다.": {
+    "토큰은 이 Mac의 로그 기준이며 캐시 읽기는 뺐습니다. 다른 기기나 웹에서 쓴 양은 들어가지 않습니다. 오른쪽 눈금은 이번 기간 평균으로 환산한 값입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tokens come from this Mac's logs, excluding cache reads. Usage on other devices or the web is not included."
+            "value": "Tokens come from this Mac's logs, excluding cache reads. Usage on other devices or the web is not included. The right scale is converted using this period's average."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トークンはこのMacのログに基づき、キャッシュ読み取りを除いています。他のデバイスやWebでの使用量は含まれません。"
+            "value": "トークンはこのMacのログに基づき、キャッシュ読み取りを除いています。他のデバイスやWebでの使用量は含まれません。右の目盛りはこの期間の平均で換算した値です。"
           }
         }
       }
@@ -2554,22 +2522,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "上限がしきい値を超えた瞬間に一度通知し、リセット後に再び通知します。リングもこの値から赤くなります。"
-          }
-        }
-      }
-    },
-    "합계 %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "合計 %@"
           }
         }
       }
