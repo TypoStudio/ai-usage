@@ -29,7 +29,7 @@ struct DetailView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 660, minHeight: 360)
+        .frame(minWidth: 690, minHeight: 360)
         .sheet(item: $rawSheet) { s in RawResponseView(sheet: s) }
         .sheet(item: $loginTarget) { c in ClaudeLoginSheet(config: c) }
     }
@@ -152,28 +152,13 @@ struct AccountCard: View {
     }
 
     private func limitRow(_ l: Limit) -> some View {
-        let color = l.ring.map { RingGaugeView.colors[$0.rawValue] } ?? .gray
+        let color = LimitBar.color(l)
         let flagged = l.percent >= threshold || l.severity != nil
         return HStack(spacing: 8) {
             Circle().fill(color).frame(width: 7, height: 7)
             Text(l.name).font(.caption.monospaced()).frame(width: 84, alignment: .leading)
-            // ProgressView 는 비활성 창에서 회색이 된다 → 직접 그린다
-            GeometryReader { g in
-                // 세 겹: 배경 → 적정 사용량 → 실사용량 (링과 같은 규칙)
-                let expected = l.expectedPercent()
-                let width = { (p: Double) in max(4, g.size.width * min(p, 100) / 100) }
-                ZStack(alignment: .leading) {
-                    Capsule().fill(color.opacity(0.18))
-                    if let expected, expected > l.percent {
-                        Capsule().fill(color.opacity(RingGaugeView.expectedOpacity)).frame(width: width(expected))
-                    }
-                    Capsule().fill(flagged ? RingGaugeView.alert : color).frame(width: width(l.percent))
-                    if let expected, expected <= l.percent {
-                        Capsule().fill(.black.opacity(RingGaugeView.overlapOpacity)).frame(width: width(expected))
-                    }
-                }
-            }
-            .frame(height: 6)
+            LimitBar(limit: l, flagged: flagged)
+                .frame(height: 6)
             valueColumn(UsageFormat.percent(l.percent), width: 36, color: flagged ? RingGaugeView.alert : .primary,
                         help: String(localized: "현재 사용률"))
             valueColumn(l.expectedPercent().map(UsageFormat.percent) ?? "-", width: 36,
@@ -189,6 +174,7 @@ struct AccountCard: View {
                 .lineLimit(1)
                 .frame(width: 130, alignment: .trailing)
                 .hoverTip(l.resetsAt.map { String(localized: "리셋 시각: \($0.formatted(date: .complete, time: .standard))") } ?? "")
+            LimitInfoButton(usage: usage, limit: l, flagged: flagged)
         }
     }
 }

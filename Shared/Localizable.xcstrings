@@ -8,6 +8,22 @@
     "%@": {
       "shouldTranslate": false
     },
+    "%@ 남음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと %@"
+          }
+        }
+      }
+    },
     "%@ 다운로드 중…": {
       "localizations": {
         "en": {
@@ -718,6 +734,22 @@
         }
       }
     },
+    "기간이 막 시작됐거나 정보가 부족해 아직 예상할 수 없습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The period just started or data is missing, so there is no estimate yet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間が始まったばかりか情報が不足しているため、まだ予想できません。"
+          }
+        }
+      }
+    },
     "나중에": {
       "localizations": {
         "en": {
@@ -846,6 +878,38 @@
         }
       }
     },
+    "리셋 때 예상 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected usage at reset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット時の予想使用率"
+          }
+        }
+      }
+    },
+    "리셋 시각": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resets"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット日時"
+          }
+        }
+      }
+    },
     "리셋 시각: %@": {
       "localizations": {
         "en": {
@@ -878,6 +942,22 @@
         }
       }
     },
+    "리셋까지 고르게 쓸 때 지금 있어야 할 위치입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you should be now to last evenly until the reset."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセットまで均等に使う場合の現時点の位置です。"
+          }
+        }
+      }
+    },
     "리셋까지 남은 시간": {
       "localizations": {
         "en": {
@@ -890,6 +970,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "リセットまでの時間"
+          }
+        }
+      }
+    },
+    "리셋까지 남음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lasts until reset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセットまで持ちます"
           }
         }
       }
@@ -938,6 +1034,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "最終更新 %@"
+          }
+        }
+      }
+    },
+    "막대의 진한 부분입니다. 그 뒤의 중간 톤이 적정 사용량입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The solid part of the bar. The mid tone after it is on-pace usage."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーの濃い部分です。その後ろの中間色が目安の使用量です。"
+          }
+        }
+      }
+    },
+    "막대의 채워진 부분 전체입니다. 밝은 쪽이 적정을 넘은 양입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole filled part of the bar. The bright end is the amount over pace."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーの塗られた部分全体です。明るい側が目安を超えた分です。"
           }
         }
       }
@@ -1534,6 +1662,22 @@
         }
       }
     },
+    "예상 소진 시각": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated run-out"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使い切り予想"
+          }
+        }
+      }
+    },
     "요청 제한(429) — %lld분 후 재시도": {
       "localizations": {
         "en": {
@@ -1662,6 +1806,38 @@
         }
       }
     },
+    "이미 다 씀": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used up"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使い切りました"
+          }
+        }
+      }
+    },
+    "이번 기간의 평균 속도로 계속 쓸 때입니다. 100%를 넘으면 리셋 전에 다 씁니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you keep this period's average rate. Over 100% means it runs out before the reset."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の平均ペースで使い続けた場合です。100%を超えるとリセット前に使い切ります。"
+          }
+        }
+      }
+    },
     "인증 실패(%lld)": {
       "localizations": {
         "en": {
@@ -1758,6 +1934,22 @@
         }
       }
     },
+    "자세히 보기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を表示"
+          }
+        }
+      }
+    },
     "적용 중…": {
       "localizations": {
         "en": {
@@ -1774,6 +1966,22 @@
         }
       }
     },
+    "적정 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-pace usage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安の使用率"
+          }
+        }
+      }
+    },
     "적정 사용률: 리셋까지 고르게 쓸 때 지금 있어야 할 위치": {
       "localizations": {
         "en": {
@@ -1786,6 +1994,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "目安の使用率: リセットまで均等に使う場合の現時点の位置"
+          }
+        }
+      }
+    },
+    "적정 속도로 쓰고 있습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right on pace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安どおりのペースです"
+          }
+        }
+      }
+    },
+    "적정보다 %lld%%p 더 썼습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points over pace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安より %lld ポイント多く使っています"
+          }
+        }
+      }
+    },
+    "적정보다 %lld%%p 덜 썼습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points under pace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安より %lld ポイント少なめです"
           }
         }
       }
