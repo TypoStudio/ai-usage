@@ -101,6 +101,7 @@ Shell helpers are loaded in new zsh sessions; MCP sync and account email display
 - The app reads each account's credentials locally and calls the same usage endpoints the CLIs use: `api.anthropic.com/api/oauth/usage` for Claude Code, `chatgpt.com/backend-api/wham/usage` for Codex.
 - Claude credentials are read from the Keychain through `/usr/bin/security`, the same way Claude Code stores them, so no extra Keychain prompt appears.
 - Results go to a snapshot file in an App Group container. The sandboxed widget only reads that file. **Tokens are never written to the snapshot and never leave your Mac.**
+- Hourly token counts come from the session logs Claude Code and Codex keep on your Mac. Only token numbers are read, never conversation text, and the usage history stays on your Mac.
 - Codex ring positions are chosen by window length, not by field order, because plans differ (a Team plan reports the 7-day window as primary).
 
 ## Build from source
@@ -238,6 +239,7 @@ MCP 설정 예 — Claude Code 는 `claude mcp add aiusage -- aiusage mcp`, 그 
 - 앱이 각 계정의 자격 증명을 로컬에서 읽어 CLI와 같은 사용량 API를 부릅니다. Claude Code는 `api.anthropic.com/api/oauth/usage`, Codex는 `chatgpt.com/backend-api/wham/usage`입니다.
 - Claude 자격 증명은 Claude Code가 저장한 그대로 `/usr/bin/security`로 키체인에서 읽으므로 키체인 허용 창이 추가로 뜨지 않습니다.
 - 결과는 App Group 컨테이너의 스냅샷 파일에 씁니다. 샌드박스 위젯은 그 파일을 읽기만 합니다. **토큰은 스냅샷에 쓰지 않고 Mac 밖으로 나가지 않습니다.**
+- 시간별 토큰 수는 Claude Code·Codex가 Mac에 남기는 세션 로그에서 읽습니다. 토큰 수만 쓰고 대화 내용은 쓰지 않으며, 사용률 기록도 Mac에만 저장합니다.
 - Codex 링 위치는 필드 순서가 아니라 창 길이로 정합니다. 플랜마다 달라서 Team 플랜은 7일 창을 primary로 보냅니다.
 
 ## 소스에서 빌드
