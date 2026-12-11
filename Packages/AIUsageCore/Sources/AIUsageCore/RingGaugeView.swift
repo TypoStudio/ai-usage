@@ -4,9 +4,11 @@ import SwiftUI
 public struct RingGaugeView: View {
     public var account: AccountUsage?
     public var warnThreshold: Double
+    /// 적정 사용량 눈금의 기준 시각
+    public var now: Date
 
-    public init(account: AccountUsage?, warnThreshold: Double = 90) {
-        self.account = account; self.warnThreshold = warnThreshold
+    public init(account: AccountUsage?, warnThreshold: Double = 90, now: Date = Date()) {
+        self.account = account; self.warnThreshold = warnThreshold; self.now = now
     }
 
     public static let colors: [Color] = [
@@ -51,8 +53,22 @@ public struct RingGaugeView: View {
                         .trim(from: 0, to: max(0.001, min(1, limit.percent / 100)))
                         .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                    if let expected = limit.expectedPercent(at: now) { paceTick(expected, line: line) }
                 }
             }
+        }
+    }
+
+    /// 적정 사용량 눈금: 채워진 링 위에서도 보이게 검은 테두리를 두른 흰 선
+    private func paceTick(_ percent: Double, line: CGFloat) -> some View {
+        let width = max(1.5, line * 0.22)
+        return GeometryReader { g in
+            Capsule().fill(.white)
+                .frame(width: width, height: line)
+                .background(Capsule().fill(.black).padding(-width * 0.5))
+                .position(x: g.size.width / 2, y: 0)
+                .frame(width: g.size.width, height: g.size.height)
+                .rotationEffect(.degrees(min(100, percent) * 3.6))
         }
     }
 }

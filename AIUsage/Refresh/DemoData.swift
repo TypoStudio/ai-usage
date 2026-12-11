@@ -6,7 +6,8 @@ enum DemoData {
     static func make() -> ([AccountConfig], [String: AccountUsage]) {
         let now = Date()
         func limit(_ name: String, _ p: Double, _ hours: Double, _ ring: RingSlot?) -> Limit {
-            Limit(name: name, percent: p, resetsAt: now.addingTimeInterval(hours * 3600), ring: ring)
+            Limit(name: name, percent: p, resetsAt: now.addingTimeInterval(hours * 3600), ring: ring,
+                  window: ring == .outer ? Limit.fiveHours : Limit.week)
         }
         let items: [AccountUsage] = [
             AccountUsage(id: "/demo/.claude-one", provider: .claude, label: "cld1", email: "alex@example.com", plan: "max",

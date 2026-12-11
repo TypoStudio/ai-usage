@@ -29,13 +29,15 @@ public enum UsageParser {
             let name = model.map { "weekly/\($0)" } ?? kind
             let sev = (l["severity"] as? String).flatMap { $0 == "normal" ? nil : $0 }
             var ring: RingSlot?
+            var window: TimeInterval?
             switch kind {
-            case "session": ring = .outer
-            case "weekly_all": ring = .middle
+            case "session": ring = .outer; window = Limit.fiveHours
+            case "weekly_all": ring = .middle; window = Limit.week
+            case "weekly_scoped": window = Limit.week
             default: break
             }
             limits.append(Limit(name: name, percent: number(l["percent"]) ?? 0,
-                                resetsAt: (l["resets_at"] as? String).flatMap(parseISO), severity: sev, ring: ring))
+                                resetsAt: (l["resets_at"] as? String).flatMap(parseISO), severity: sev, ring: ring, window: window))
             if kind == "weekly_scoped", model == "Fable", !innerTaken { limits[limits.count - 1].ring = .inner; innerTaken = true }
         }
         // Fable 한도가 없으면 첫 번째 모델별 주간 한도를 안쪽 링에
@@ -64,7 +66,7 @@ public enum UsageParser {
             }
             let reset: Date? = number(w["reset_at"]).map { Date(timeIntervalSince1970: $0) }
                 ?? number(w["reset_after_seconds"]).map { now.addingTimeInterval($0) }
-            limits.append(Limit(name: name, percent: number(w["used_percent"]) ?? 0, resetsAt: reset, ring: ring))
+            limits.append(Limit(name: name, percent: number(w["used_percent"]) ?? 0, resetsAt: reset, ring: ring, window: secs))
         }
         limits.sort { ($0.ring?.rawValue ?? 9) < ($1.ring?.rawValue ?? 9) }
         let warning = (obj["rate_limit_reached_type"] as? [String: Any])?["type"] as? String
@@ -92,8 +94,9 @@ public enum UsageParser {
                 case "3p-weekly": .inner
                 default: nil
                 }
+                let window: TimeInterval? = id.hasSuffix("-5h") ? Limit.fiveHours : id.hasSuffix("-weekly") ? Limit.week : nil
                 limits.append(Limit(name: id, percent: (1 - (number(b["remainingFraction"]) ?? 1)) * 100,
-                                    resetsAt: (b["resetTime"] as? String).flatMap(parseISO), ring: ring))
+                                    resetsAt: (b["resetTime"] as? String).flatMap(parseISO), ring: ring, window: window))
             }
         }
         limits.sort { ($0.ring?.rawValue ?? 9) < ($1.ring?.rawValue ?? 9) }

@@ -84,7 +84,8 @@ extension Snapshot {
         let accounts = (1...3).map { i in
             AccountUsage(id: "placeholder-\(i)", provider: p, label: "\(p.labelPrefix)\(i)", email: "user\(i)@example.com",
                          limits: names.enumerated().map { j, n in
-                             Limit(name: n.0, percent: Double(20 + i * 15 + j * 10), resetsAt: Date().addingTimeInterval(3600 * Double(4 + j * 40)), ring: n.1)
+                             Limit(name: n.0, percent: Double(20 + i * 15 + j * 10), resetsAt: Date().addingTimeInterval(3600 * Double(4 + j * 40)), ring: n.1,
+                                   window: n.1 == .outer ? Limit.fiveHours : Limit.week)
                          })
         }
         return Snapshot(updatedAt: Date(), accounts: accounts)

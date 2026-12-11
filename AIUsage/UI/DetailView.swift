@@ -98,7 +98,12 @@ struct AccountCard: View {
                 statusLine
                 // 만료·오류 상태의 한도 값은 지난 값이라 헷갈리므로 숨긴다
                 if usage.status == .ok || usage.status == .refreshing {
-                    ForEach(usage.limits, id: \.name) { l in limitRow(l) }
+                    ForEach(usage.limits, id: \.name) { l in
+                        VStack(alignment: .leading, spacing: 2) {
+                            limitRow(l)
+                            paceLine(l)
+                        }
+                    }
                 }
             }
         }
@@ -135,6 +140,29 @@ struct AccountCard: View {
         }
     }
 
+    /// 한도 막대 아래: 지금 속도로 쓸 때의 예상과 적정 사용량
+    @ViewBuilder
+    private func paceLine(_ l: Limit) -> some View {
+        if let expected = l.expectedPercent() {
+            HStack(spacing: 6) {
+                switch usage.fetchedAt.flatMap({ l.forecast(measuredAt: $0) }) {
+                case .exhausted?:
+                    Text("한도를 다 썼습니다").foregroundStyle(RingGaugeView.alert)
+                case let .runsOut(date)?:
+                    Text("이 속도면 \(date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())) 소진 (\(UsageFormat.remaining(until: date)) 남음)")
+                        .foregroundStyle(.orange)
+                case let .lasts(percent)?:
+                    Text("이 속도면 리셋 때 \(UsageFormat.percent(percent))")
+                case nil:
+                    EmptyView()
+                }
+                Text("적정 \(UsageFormat.percent(expected))")
+            }
+            .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            .padding(.leading, 119)  // 한도 이름 뒤, 막대 시작 위치
+        }
+    }
+
     private func limitRow(_ l: Limit) -> some View {
         let color = l.ring.map { RingGaugeView.colors[$0.rawValue] } ?? .gray
         let flagged = l.percent >= threshold || l.severity != nil
@@ -147,7 +175,12 @@ struct AccountCard: View {
                     Capsule().fill(color.opacity(0.18))
                     Capsule().fill(flagged ? RingGaugeView.alert : color)
                         .frame(width: max(4, g.size.width * min(l.percent, 100) / 100))
+                    if let expected = l.expectedPercent() {
+                        Capsule().fill(.primary).frame(width: 2, height: 12)
+                            .offset(x: min(g.size.width - 2, max(0, g.size.width * expected / 100 - 1)))
+                    }
                 }
+                .frame(height: g.size.height)
             }
             .frame(height: 6)
             Text(UsageFormat.percent(l.percent)).font(.caption.monospacedDigit()).frame(width: 40, alignment: .trailing)

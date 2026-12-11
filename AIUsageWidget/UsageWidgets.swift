@@ -106,7 +106,7 @@ struct UsageWidgetView: View {
         let a = entry.selectedAccount
         return VStack(spacing: 6) {
             header
-            RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
+            RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold, now: entry.date)
             caption(a)
         }
     }
@@ -121,7 +121,7 @@ struct UsageWidgetView: View {
                 HStack(spacing: 6) {
                     ForEach(rows[r]) { a in
                         VStack(spacing: 2) {
-                            RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
+                            RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold, now: entry.date)
                             caption(a)
                         }
                         .frame(maxWidth: .infinity)
@@ -150,7 +150,7 @@ struct UsageWidgetView: View {
             HStack(spacing: 10) {
                 ForEach(Array(entry.accounts.prefix(maxAccounts))) { a in
                     VStack(spacing: 4) {
-                        RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold)
+                        RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold, now: entry.date)
                         caption(a)
                     }
                     .frame(maxWidth: .infinity)
@@ -165,11 +165,20 @@ struct UsageWidgetView: View {
             ForEach(Array(entry.accounts.prefix(maxAccounts))) { a in
                 HStack(spacing: 12) {
                     let ring: CGFloat = entry.accounts.count > 3 ? 70 : 92
-                    RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold).frame(width: ring, height: ring)
+                    RingGaugeView(account: a, warnThreshold: entry.snapshot.warnThreshold, now: entry.date).frame(width: ring, height: ring)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
                             Text(a.label).font(.caption.monospaced().weight(.semibold))
                             Text(a.email ?? "").font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            // 리셋 전에 다 쓸 한도가 있으면 가장 먼저 닿는 것까지 남은 시간 (색 = 그 한도의 링)
+                            if a.status == .ok, let r = a.soonestRunOut(among: a.limits.filter { $0.ring != nil }) {
+                                Spacer(minLength: 4)
+                                HStack(spacing: 2) {
+                                    Image(systemName: "flame.fill")
+                                    Text(UsageFormat.remaining(until: r.date, now: entry.date))
+                                }
+                                .font(.caption2.monospacedDigit()).foregroundStyle(RingGaugeView.colors[r.limit.ring!.rawValue]).fixedSize()
+                            }
                         }
                         if a.status == .ok {
                             ForEach(a.limits.filter { $0.ring != nil }, id: \.name) { l in

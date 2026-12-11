@@ -202,3 +202,40 @@ import Testing
     try FileManager.default.createSymbolicLink(at: dir, withDestinationURL: one)
     #expect(AccountDiscovery.discover(home: home).map(\.path) == [one.path])
 }
+
+@Test func paceAndForecast() {
+    let start = Date(timeIntervalSince1970: 0)
+    func limit(_ p: Double) -> Limit { Limit(name: "5h", percent: p, resetsAt: start.addingTimeInterval(18000), window: 18000) }
+    let half = start.addingTimeInterval(9000)
+    #expect(limit(10).expectedPercent(at: half) == 50)
+    #expect(limit(25).forecast(measuredAt: half) == .lasts(percent: 50))
+    #expect(limit(50).forecast(measuredAt: half) == .lasts(percent: 100))
+    // 9000초에 80% → 11250초에 100%
+    #expect(limit(80).forecast(measuredAt: half) == .runsOut(start.addingTimeInterval(11250)))
+    #expect(limit(0).forecast(measuredAt: half) == .lasts(percent: 0))
+    #expect(limit(100).forecast(measuredAt: half) == .exhausted)
+    // 창 초반, 이미 리셋됨, 창 길이·리셋 시각 모름
+    #expect(limit(5).forecast(measuredAt: start.addingTimeInterval(60)) == nil)
+    #expect(limit(5).expectedPercent(at: start.addingTimeInterval(18000)) == nil)
+    #expect(Limit(name: "x", percent: 5, resetsAt: half).expectedPercent(at: start) == nil)
+    #expect(Limit(name: "x", percent: 5, resetsAt: nil, window: 18000).forecast(measuredAt: start) == nil)
+}
+
+@Test func soonestRunOutPicksEarliest() {
+    let t = Date(timeIntervalSince1970: 1_000_000)
+    let a = Limit(name: "5h", percent: 80, resetsAt: t.addingTimeInterval(9000), window: Limit.fiveHours)
+    let b = Limit(name: "7d", percent: 90, resetsAt: t.addingTimeInterval(Limit.week / 2), window: Limit.week)
+    let c = Limit(name: "ok", percent: 1, resetsAt: t.addingTimeInterval(9000), window: Limit.fiveHours)
+    let u = AccountUsage(id: "/a", provider: .codex, label: "cdx1", limits: [c, b, a], fetchedAt: t)
+    #expect(u.soonestRunOut(among: u.limits)?.limit.name == "5h")
+    #expect(u.soonestRunOut(among: [c]) == nil)
+}
+
+@Test func parsersFillWindow() throws {
+    let claude = #"{"limits":[{"kind":"session","percent":1},{"kind":"weekly_all","percent":1},{"kind":"weekly_scoped","percent":1},{"kind":"new","percent":1}]}"#
+    #expect(try UsageParser.parseClaude(Data(claude.utf8), subscriptionType: nil).limits.map(\.window) == [18000, 604800, 604800, nil])
+    let codex = #"{"rate_limit":{"primary_window":{"used_percent":1,"limit_window_seconds":1800}}}"#
+    #expect(try UsageParser.parseCodex(Data(codex.utf8)).limits.first?.window == 1800)
+    let agy = #"{"groups":[{"buckets":[{"bucketId":"gemini-5h"},{"bucketId":"gemini-weekly"},{"bucketId":"3p-weekly"}]}]}"#
+    #expect(try UsageParser.parseAntigravity(Data(agy.utf8), plan: nil).limits.map(\.window) == [18000, 604800, 604800])
+}

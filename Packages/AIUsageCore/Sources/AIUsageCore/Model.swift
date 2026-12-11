@@ -33,9 +33,16 @@ public struct Limit: Codable, Sendable, Hashable {
     /// Claude `severity` 가 normal 이 아닐 때만 채움
     public var severity: String?
     public var ring: RingSlot?
+    /// 한도 창의 길이(초). 모르면 nil — 적정 사용량·소진 예상을 표시하지 않는다.
+    public var window: TimeInterval?
 
-    public init(name: String, percent: Double, resetsAt: Date?, severity: String? = nil, ring: RingSlot? = nil) {
+    public static let fiveHours: TimeInterval = 5 * 3600
+    public static let week: TimeInterval = 7 * 86400
+
+    public init(name: String, percent: Double, resetsAt: Date?, severity: String? = nil, ring: RingSlot? = nil,
+                window: TimeInterval? = nil) {
         self.name = name; self.percent = percent; self.resetsAt = resetsAt; self.severity = severity; self.ring = ring
+        self.window = window
     }
 }
 
