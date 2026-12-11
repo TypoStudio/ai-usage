@@ -862,6 +862,22 @@
         }
       }
     },
+    "리셋까지 남은 시간 / 이 속도면 리셋 때 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time until reset / usage at reset at this rate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセットまでの時間 / このペースでのリセット時の使用率"
+          }
+        }
+      }
+    },
     "릴리즈 페이지 열기": {
       "localizations": {
         "en": {
@@ -1598,22 +1614,6 @@
         }
       }
     },
-    "이 속도면 리셋 때 %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At this rate, %@ at reset"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このペースだとリセット時 %@"
-          }
-        }
-      }
-    },
     "이름마다 설정 디렉토리를 하나씩 만듭니다. (~/.claude-<이름>, ~/.codex-<이름>)": {
       "localizations": {
         "en": {
@@ -1738,22 +1738,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "適用中…"
-          }
-        }
-      }
-    },
-    "적정 %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On pace: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目安 %@"
           }
         }
       }
@@ -2078,18 +2062,18 @@
         }
       }
     },
-    "한도를 다 썼습니다": {
+    "현재 사용률 / 적정 사용률": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limit used up"
+            "value": "Current usage / on-pace usage"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上限を使い切りました"
+            "value": "現在の使用率 / 目安の使用率"
           }
         }
       }

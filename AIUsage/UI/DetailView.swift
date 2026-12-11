@@ -29,7 +29,7 @@ struct DetailView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 600, minHeight: 360)
+        .frame(minWidth: 660, minHeight: 360)
         .sheet(item: $rawSheet) { s in RawResponseView(sheet: s) }
         .sheet(item: $loginTarget) { c in ClaudeLoginSheet(config: c) }
     }
@@ -98,12 +98,7 @@ struct AccountCard: View {
                 statusLine
                 // 만료·오류 상태의 한도 값은 지난 값이라 헷갈리므로 숨긴다
                 if usage.status == .ok || usage.status == .refreshing {
-                    ForEach(usage.limits, id: \.name) { l in
-                        VStack(alignment: .leading, spacing: 2) {
-                            limitRow(l)
-                            paceLine(l)
-                        }
-                    }
+                    ForEach(usage.limits, id: \.name) { l in limitRow(l) }
                 }
             }
         }
@@ -140,27 +135,12 @@ struct AccountCard: View {
         }
     }
 
-    /// 한도 막대 아래: 지금 속도로 쓸 때의 예상과 적정 사용량
-    @ViewBuilder
-    private func paceLine(_ l: Limit) -> some View {
-        if let expected = l.expectedPercent() {
-            HStack(spacing: 6) {
-                switch usage.fetchedAt.flatMap({ l.forecast(measuredAt: $0) }) {
-                case .exhausted?:
-                    Text("한도를 다 썼습니다").foregroundStyle(RingGaugeView.alert)
-                case let .runsOut(date)?:
-                    Text("이 속도면 \(date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())) 소진 (\(UsageFormat.remaining(until: date)) 남음)")
-                        .foregroundStyle(.orange)
-                case let .lasts(percent)?:
-                    Text("이 속도면 리셋 때 \(UsageFormat.percent(percent))")
-                case nil:
-                    EmptyView()
-                }
-                Text("적정 \(UsageFormat.percent(expected))")
-            }
-            .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-            .padding(.leading, 119)  // 한도 이름 뒤, 막대 시작 위치
+    /// 예상 열의 도움말: 리셋 전에 다 쓸 것 같으면 그 시각
+    private func forecastHelp(_ l: Limit) -> String {
+        if case let .runsOut(date)? = usage.fetchedAt.flatMap({ l.forecast(measuredAt: $0) }) {
+            return String(localized: "이 속도면 \(date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())) 소진 (\(UsageFormat.remaining(until: date)) 남음)")
         }
+        return String(localized: "리셋까지 남은 시간 / 이 속도면 리셋 때 사용률")
     }
 
     private func limitRow(_ l: Limit) -> some View {
@@ -168,7 +148,7 @@ struct AccountCard: View {
         let flagged = l.percent >= threshold || l.severity != nil
         return HStack(spacing: 8) {
             Circle().fill(color).frame(width: 7, height: 7)
-            Text(l.name).font(.caption.monospaced()).frame(width: 96, alignment: .leading)
+            Text(l.name).font(.caption.monospaced()).frame(width: 84, alignment: .leading)
             // ProgressView 는 비활성 창에서 회색이 된다 → 직접 그린다
             GeometryReader { g in
                 // 세 겹: 배경 → 적정 사용량 → 실사용량 (링과 같은 규칙)
@@ -186,14 +166,25 @@ struct AccountCard: View {
                 }
             }
             .frame(height: 6)
-            Text(UsageFormat.percent(l.percent)).font(.caption.monospacedDigit()).frame(width: 40, alignment: .trailing)
-                .foregroundStyle(flagged ? RingGaugeView.alert : .primary)
-            Text(UsageFormat.remaining(until: l.resetsAt)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                .frame(width: 56, alignment: .trailing)
+            // 현재 사용률 / 적정 사용률
+            (Text(UsageFormat.percent(l.percent)).foregroundStyle(flagged ? RingGaugeView.alert : .primary)
+                + Text(verbatim: " / \(l.expectedPercent().map(UsageFormat.percent) ?? "-")").foregroundStyle(.secondary))
+                .font(.caption.monospacedDigit()).lineLimit(1)
+                .frame(width: 74, alignment: .trailing)
+                .help("현재 사용률 / 적정 사용률")
+            // 리셋까지 남은 시간 / 리셋 때 예상 사용률 (100% 를 넘으면 리셋 전에 다 쓴다)
+            let projected = usage.fetchedAt.flatMap { l.projectedPercent(measuredAt: $0) }
+            (Text(verbatim: "\(UsageFormat.remaining(until: l.resetsAt)) / ").foregroundStyle(.secondary)
+                + Text(verbatim: projected.map(UsageFormat.percent) ?? "-")
+                    .foregroundStyle((projected ?? 0) > 100 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)))
+                .font(.caption.monospacedDigit()).lineLimit(1)
+                .frame(width: 98, alignment: .trailing)
+                .help(forecastHelp(l))
             // 정확한 리셋 일시 (시스템 언어·시간대 형식, 예: 9월 24일 (목) 오전 9:00)
             Text(l.resetsAt.map { $0.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute()) } ?? "-")
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                .frame(width: 150, alignment: .trailing)
+                .lineLimit(1)
+                .frame(width: 130, alignment: .trailing)
                 .help(l.resetsAt.map { $0.formatted(date: .complete, time: .standard) } ?? "")
         }
     }

@@ -23,13 +23,18 @@ extension Limit {
         return e / window * 100
     }
 
-    /// 창 시작부터 `measuredAt`(값을 조회한 시각)까지의 평균 속도로 계산한 예상.
+    /// 창 시작부터 `measuredAt`(값을 조회한 시각)까지의 평균 속도로 계속 쓸 때 리셋 시점의 사용률(%). 100 을 넘을 수 있다.
     /// 창이 막 시작해 지난 시간이 3% 미만이면 표본이 작아 예측하지 않는다(5시간 창 9분, 주간 창 약 5시간).
+    public func projectedPercent(measuredAt: Date) -> Double? {
+        guard let window, let e = elapsed(at: measuredAt), e >= window * 0.03 else { return nil }
+        return percent * window / e
+    }
+
+    /// 같은 속도로 계산한 소진 예상
     public func forecast(measuredAt: Date) -> UsageForecast? {
         guard let window, let resetsAt, let e = elapsed(at: measuredAt) else { return nil }
         if percent >= 100 { return .exhausted }
-        guard e >= window * 0.03 else { return nil }
-        let projected = percent * window / e
+        guard let projected = projectedPercent(measuredAt: measuredAt) else { return nil }
         if projected <= 100 { return .lasts(percent: projected) }
         return .runsOut(resetsAt.addingTimeInterval(e * 100 / percent - window))
     }

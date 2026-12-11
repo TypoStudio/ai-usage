@@ -214,6 +214,8 @@ import Testing
     #expect(limit(80).forecast(measuredAt: half) == .runsOut(start.addingTimeInterval(11250)))
     #expect(limit(0).forecast(measuredAt: half) == .lasts(percent: 0))
     #expect(limit(100).forecast(measuredAt: half) == .exhausted)
+    #expect(limit(80).projectedPercent(measuredAt: half) == 160)
+    #expect(limit(5).projectedPercent(measuredAt: start.addingTimeInterval(60)) == nil)
     // 창 초반, 이미 리셋됨, 창 길이·리셋 시각 모름
     #expect(limit(5).forecast(measuredAt: start.addingTimeInterval(60)) == nil)
     #expect(limit(5).expectedPercent(at: start.addingTimeInterval(18000)) == nil)
