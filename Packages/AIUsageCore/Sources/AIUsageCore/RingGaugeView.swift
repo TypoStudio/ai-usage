@@ -4,7 +4,7 @@ import SwiftUI
 public struct RingGaugeView: View {
     public var account: AccountUsage?
     public var warnThreshold: Double
-    /// 적정 사용량 눈금의 기준 시각
+    /// 적정 사용량의 기준 시각
     public var now: Date
 
     public init(account: AccountUsage?, warnThreshold: Double = 90, now: Date = Date()) {
@@ -49,26 +49,24 @@ public struct RingGaugeView: View {
             ZStack {
                 Circle().stroke(base.opacity(0.22), lineWidth: line)
                 if let limit {
-                    Circle()
-                        .trim(from: 0, to: max(0.001, min(1, limit.percent / 100)))
-                        .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    if let expected = limit.expectedPercent(at: now) { paceTick(expected, line: line) }
+                    // 세 겹: 배경 → 적정 사용량(중간 톤) → 실사용량. 적정을 넘겨 쓰면 실사용 위에 적정 구간을 어둡게 겹친다
+                    let expected = limit.expectedPercent(at: now)
+                    if let expected, expected > limit.percent { arc(expected, base.opacity(Self.expectedOpacity), line: line) }
+                    arc(limit.percent, color, line: line)
+                    if let expected, expected <= limit.percent { arc(expected, .black.opacity(Self.overlapOpacity), line: line) }
                 }
             }
         }
     }
 
-    /// 적정 사용량 눈금: 채워진 링 위에서도 보이게 검은 테두리를 두른 흰 선
-    private func paceTick(_ percent: Double, line: CGFloat) -> some View {
-        let width = max(1.5, line * 0.22)
-        return GeometryReader { g in
-            Capsule().fill(.white)
-                .frame(width: width, height: line)
-                .background(Capsule().fill(.black).padding(-width * 0.5))
-                .position(x: g.size.width / 2, y: 0)
-                .frame(width: g.size.width, height: g.size.height)
-                .rotationEffect(.degrees(min(100, percent) * 3.6))
-        }
+    /// 적정 사용량 층의 불투명도, 실사용이 적정을 넘었을 때 겹치는 검은 층의 불투명도 (막대와 공용)
+    public static let expectedOpacity = 0.5
+    public static let overlapOpacity = 0.3
+
+    private func arc(_ percent: Double, _ color: Color, line: CGFloat) -> some View {
+        Circle()
+            .trim(from: 0, to: max(0.001, min(1, percent / 100)))
+            .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+            .rotationEffect(.degrees(-90))
     }
 }

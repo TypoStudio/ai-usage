@@ -171,16 +171,19 @@ struct AccountCard: View {
             Text(l.name).font(.caption.monospaced()).frame(width: 96, alignment: .leading)
             // ProgressView 는 비활성 창에서 회색이 된다 → 직접 그린다
             GeometryReader { g in
+                // 세 겹: 배경 → 적정 사용량 → 실사용량 (링과 같은 규칙)
+                let expected = l.expectedPercent()
+                let width = { (p: Double) in max(4, g.size.width * min(p, 100) / 100) }
                 ZStack(alignment: .leading) {
                     Capsule().fill(color.opacity(0.18))
-                    Capsule().fill(flagged ? RingGaugeView.alert : color)
-                        .frame(width: max(4, g.size.width * min(l.percent, 100) / 100))
-                    if let expected = l.expectedPercent() {
-                        Capsule().fill(.primary).frame(width: 2, height: 12)
-                            .offset(x: min(g.size.width - 2, max(0, g.size.width * expected / 100 - 1)))
+                    if let expected, expected > l.percent {
+                        Capsule().fill(color.opacity(RingGaugeView.expectedOpacity)).frame(width: width(expected))
+                    }
+                    Capsule().fill(flagged ? RingGaugeView.alert : color).frame(width: width(l.percent))
+                    if let expected, expected <= l.percent {
+                        Capsule().fill(.black.opacity(RingGaugeView.overlapOpacity)).frame(width: width(expected))
                     }
                 }
-                .frame(height: g.size.height)
             }
             .frame(height: 6)
             Text(UsageFormat.percent(l.percent)).font(.caption.monospacedDigit()).frame(width: 40, alignment: .trailing)
