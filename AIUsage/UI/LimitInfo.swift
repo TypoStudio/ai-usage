@@ -61,7 +61,7 @@ struct LimitInfoPanel: View {
             }
             if let expected { summary(expected) }
             LimitBar(limit: limit, flagged: flagged).frame(height: 12)
-            LimitChart(usage: usage, limit: limit, samples: samples)
+            HourlyUsageView(usage: usage, limit: limit, samples: samples)
             Divider()
             row("현재 사용률", UsageFormat.percent(limit.percent), color: flagged ? RingGaugeView.alert : .primary,
                 note: limit.percent > (expected ?? 100) ? "막대의 채워진 부분 전체입니다. 밝은 쪽이 적정을 넘은 양입니다."

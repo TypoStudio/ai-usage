@@ -136,6 +136,38 @@
         }
       }
     },
+    "30분별 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage per 30 min"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30分ごとの使用率"
+          }
+        }
+      }
+    },
+    "30분별 토큰 소비량": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens per 30 min"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30分ごとのトークン消費量"
+          }
+        }
+      }
+    },
     "AI Usage": {
       "shouldTranslate": false
     },
@@ -1038,6 +1070,22 @@
         }
       }
     },
+    "막대에 마우스를 올리면 값이 나옵니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hover over a bar to see its values"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーにマウスを重ねると値が表示されます"
+          }
+        }
+      }
+    },
     "막대의 진한 부분입니다. 그 뒤의 중간 톤이 적정 사용량입니다.": {
       "localizations": {
         "en": {
@@ -1226,6 +1274,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザでこのアカウント（%@）にログインするとコードが表示されます。そのコードを下に貼り付けてください。一度ログインすればアプリがトークンを自動で更新します。"
+          }
+        }
+      }
+    },
+    "사용률 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用率 %@"
+          }
+        }
+      }
+    },
+    "사용률 약 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage ~%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用率 約%@"
           }
         }
       }
@@ -1470,34 +1550,34 @@
         }
       }
     },
-    "실제": {
+    "시간별 사용률": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actual"
+            "value": "Usage per hour"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "実際"
+            "value": "時間ごとの使用率"
           }
         }
       }
     },
-    "실제 %@": {
+    "시간별 토큰 소비량": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actual %@"
+            "value": "Tokens per hour"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "実際 %@"
+            "value": "時間ごとのトークン消費量"
           }
         }
       }
@@ -1694,22 +1774,6 @@
         }
       }
     },
-    "예상 %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Projected %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予想 %@"
-          }
-        }
-      }
-    },
     "예상 소진 시각": {
       "localizations": {
         "en": {
@@ -1822,22 +1886,6 @@
         }
       }
     },
-    "이 속도면": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At this rate"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このペースだと"
-          }
-        }
-      }
-    },
     "이 속도면 %@ 소진 (%@ 남음)": {
       "localizations": {
         "en": {
@@ -1882,22 +1930,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "使い切りました"
-          }
-        }
-      }
-    },
-    "이번 기간 사용률": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usage this period"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この期間の使用率"
           }
         }
       }
@@ -1982,6 +2014,38 @@
         }
       }
     },
+    "일별 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage per day"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日ごとの使用率"
+          }
+        }
+      }
+    },
+    "일별 토큰 소비량": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens per day"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日ごとのトークン消費量"
+          }
+        }
+      }
+    },
     "임계치 %lld%%": {
       "localizations": {
         "en": {
@@ -2042,38 +2106,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "適用中…"
-          }
-        }
-      }
-    },
-    "적정": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On pace"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目安"
-          }
-        }
-      }
-    },
-    "적정 %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On pace %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目安 %@"
           }
         }
       }
@@ -2398,6 +2430,22 @@
         }
       }
     },
+    "토큰 %@ (캐시 읽기 %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens %1$@ (cache reads %2$@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークン %1$@（キャッシュ読み取り %2$@）"
+          }
+        }
+      }
+    },
     "토큰 갱신 실패 — %@": {
       "localizations": {
         "en": {
@@ -2462,6 +2510,22 @@
         }
       }
     },
+    "토큰은 이 Mac의 로그 기준이며 캐시 읽기는 뺐습니다. 다른 기기나 웹에서 쓴 양은 들어가지 않습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens come from this Mac's logs, excluding cache reads. Usage on other devices or the web is not included."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンはこのMacのログに基づき、キャッシュ読み取りを除いています。他のデバイスやWebでの使用量は含まれません。"
+          }
+        }
+      }
+    },
     "프로바이더": {
       "localizations": {
         "en": {
@@ -2490,6 +2554,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "上限がしきい値を超えた瞬間に一度通知し、リセット後に再び通知します。リングもこの値から赤くなります。"
+          }
+        }
+      }
+    },
+    "합계 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計 %@"
           }
         }
       }
@@ -2526,18 +2606,18 @@
         }
       }
     },
-    "흐린 선은 앱이 기록하기 전 구간이라 시작점과 바로 이은 것입니다.": {
+    "흐린 막대는 앱이 기록하기 전이라 토큰 비율로 나눈 추정치입니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The faint line covers time before the app started recording; it just connects to the start."
+            "value": "Faint bars predate the app's recording and are estimated from token share."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄い線はアプリが記録を始める前の区間で、開始点と直接つないだものです。"
+            "value": "薄いバーはアプリの記録前の区間で、トークンの比率から推定した値です。"
           }
         }
       }

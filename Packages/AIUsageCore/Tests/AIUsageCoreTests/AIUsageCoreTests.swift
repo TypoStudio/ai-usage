@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AIUsageCore
+@testable import AIUsageFetch
 
 @Test func claudeLimitsMapToRings() throws {
     let json = """
@@ -267,4 +268,57 @@ import Testing
     #expect(h.samples["/a|5h"]?.map(\.percent) == [1])
     h.remove(account: "/a")
     #expect(h.samples.isEmpty)
+}
+
+@Test func hourlyBucketsSplitRecordedAndEstimated() {
+    let t0 = Date(timeIntervalSince1970: 1_000_800)   // 정시
+    let limit = Limit(name: "weekly/Fable", percent: 30, resetsAt: t0.addingTimeInterval(Limit.week), window: Limit.week)
+    func at(_ h: Double) -> Date { t0.addingTimeInterval(h * 3600) }
+    let events = [TokenEvent(date: at(0.5), model: "claude-fable-5", tokens: 100, cacheRead: 7),
+                  TokenEvent(date: at(1.5), model: "claude-fable-5", tokens: 300, cacheRead: 0),
+                  TokenEvent(date: at(1.6), model: "claude-opus-5", tokens: 999, cacheRead: 0),
+                  TokenEvent(date: at(-1), model: "claude-fable-5", tokens: 999, cacheRead: 0)]
+    let samples = [UsageSample(date: at(2), percent: 20), UsageSample(date: at(4), percent: 30)]
+    let b = HourlyUsage.buckets(limit: limit, samples: samples, events: events, now: at(4), timeZone: TimeZone(secondsFromGMT: 0)!)
+    #expect(b.map(\.tokens) == [100, 300, 0, 0, 0])
+    #expect(b[0].cacheRead == 7)
+    #expect(b.map(\.estimated) == [5, 15, 0, 0, 0])
+    #expect(b.map(\.recorded) == [0, 0, 5, 5, 0])
+}
+
+@Test func tokenFormat() {
+    #expect(UsageFormat.tokens(950) == "950")
+    #expect(UsageFormat.tokens(12_345) == "12.3K")
+    #expect(UsageFormat.tokens(999_960) == "1.0M")
+}
+
+@Test func tokenLogsAreDedupedAndReadIncrementally() async throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let file = dir.appendingPathComponent("projects/p/a.jsonl")
+    try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    func line(_ id: String) -> String {
+        #"{"type":"assistant","timestamp":"2026-12-11T02:23:35.449Z","message":{"id":"\#(id)","model":"claude-fable-5","usage":{"input_tokens":2,"output_tokens":3,"cache_creation_input_tokens":5,"cache_read_input_tokens":100}}}"#
+    }
+    try (line("m1") + "\n" + line("m1") + "\n" + #"{"type":"user","message":"\"usage\""}"# + "\n" + line("m2").prefix(40)).write(to: file, atomically: false, encoding: .utf8)
+    let reader = TokenLogReader()
+    let first = await reader.events(provider: .claude, dir: dir.path, since: .distantPast)
+    #expect(first?.count == 1)
+    #expect(first?.first?.tokens == 10)
+    #expect(first?.first?.cacheRead == 100)
+    // 쓰다 만 줄이 완성되면 이어서 읽는다
+    let h = try FileHandle(forWritingTo: file)
+    try h.seekToEnd()
+    try h.write(contentsOf: Data((line("m2").dropFirst(40) + "\n").utf8))
+    try h.close()
+    #expect(await reader.events(provider: .claude, dir: dir.path, since: .distantPast)?.count == 2)
+    #expect(await reader.events(provider: .antigravity, dir: dir.path, since: .distantPast) == nil)
+}
+
+@Test func codexTokenLogs() {
+    let l = #"{"timestamp":"2026-12-09T02:28:38.642Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":50},"last_token_usage":{"input_tokens":40,"cached_input_tokens":30,"output_tokens":5}}}}"# + "\n"
+    var out: [String: TokenEvent] = [:]
+    _ = TokenLogReader.scan(Data((l + l).utf8), from: 0, provider: .codex, file: "r", into: &out)
+    #expect(out.values.map(\.tokens) == [15])
+    #expect(out.values.map(\.cacheRead) == [30])
 }
