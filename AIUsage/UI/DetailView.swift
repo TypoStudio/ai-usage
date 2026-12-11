@@ -148,8 +148,7 @@ struct AccountCard: View {
     private func valueColumn(_ text: String, width: CGFloat, color: Color = .secondary, help: String) -> some View {
         Text(verbatim: text).font(.caption.monospacedDigit()).foregroundStyle(color).lineLimit(1)
             .frame(width: width, alignment: .trailing)
-            .contentShape(Rectangle())
-            .help(help)
+            .hoverTip(help)
     }
 
     private func limitRow(_ l: Limit) -> some View {
@@ -189,7 +188,7 @@ struct AccountCard: View {
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(width: 130, alignment: .trailing)
-                .help(l.resetsAt.map { String(localized: "리셋 시각: \($0.formatted(date: .complete, time: .standard))") } ?? "")
+                .hoverTip(l.resetsAt.map { String(localized: "리셋 시각: \($0.formatted(date: .complete, time: .standard))") } ?? "")
         }
     }
 }
