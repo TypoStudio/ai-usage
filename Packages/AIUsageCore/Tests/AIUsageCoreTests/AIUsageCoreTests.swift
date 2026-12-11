@@ -241,3 +241,30 @@ import Testing
     let agy = #"{"groups":[{"buckets":[{"bucketId":"gemini-5h"},{"bucketId":"gemini-weekly"},{"bucketId":"3p-weekly"}]}]}"#
     #expect(try UsageParser.parseAntigravity(Data(agy.utf8), plan: nil).limits.map(\.window) == [18000, 604800, 604800])
 }
+
+@Test func historyRecordsCurrentWindowOnly() throws {
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    func usage(_ minutes: Double, _ p: Double, reset: Date, status: AccountStatus = .ok) -> AccountUsage {
+        AccountUsage(id: "/a", provider: .codex, label: "x", limits: [Limit(name: "5h", percent: p, resetsAt: reset, window: Limit.fiveHours)],
+                     status: status, fetchedAt: t0.addingTimeInterval(minutes * 60))
+    }
+    let reset = t0.addingTimeInterval(Limit.fiveHours)
+    var h = UsageHistory()
+    for (m, p) in [(1.0, 5.0), (2, 5), (3, 5), (4, 8), (4, 9)] { h.record(usage(m, p, reset: reset)) }
+    h.record(usage(5, 50, reset: reset, status: .error))
+    let l = usage(0, 0, reset: reset).limits[0]
+    // 같은 값은 양 끝만, 같은 시각·실패한 조회는 무시
+    #expect(h.current(account: "/a", limit: l) == [1.0, 3, 4].map { UsageSample(date: t0.addingTimeInterval($0 * 60), percent: $0 == 4 ? 8 : 5) })
+
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+    defer { try? FileManager.default.removeItem(at: url) }
+    try h.save(to: url)
+    #expect(UsageHistory.load(from: url) == h)
+
+    // 리셋되면 이전 기간은 버린다
+    let next = reset.addingTimeInterval(Limit.fiveHours)
+    h.record(usage(301, 1, reset: next))
+    #expect(h.samples["/a|5h"]?.map(\.percent) == [1])
+    h.remove(account: "/a")
+    #expect(h.samples.isEmpty)
+}

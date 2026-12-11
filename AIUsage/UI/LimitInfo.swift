@@ -32,6 +32,7 @@ struct LimitInfoButton: View {
     var usage: AccountUsage
     var limit: Limit
     var flagged: Bool
+    var samples: [UsageSample]
     @State private var shown = false
 
     var body: some View {
@@ -40,7 +41,7 @@ struct LimitInfoButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("자세히 보기"))
-        .popover(isPresented: $shown, arrowEdge: .trailing) { LimitInfoPanel(usage: usage, limit: limit, flagged: flagged) }
+        .popover(isPresented: $shown, arrowEdge: .trailing) { LimitInfoPanel(usage: usage, limit: limit, flagged: flagged, samples: samples) }
     }
 }
 
@@ -48,6 +49,7 @@ struct LimitInfoPanel: View {
     var usage: AccountUsage
     var limit: Limit
     var flagged: Bool
+    var samples: [UsageSample]
 
     var body: some View {
         let expected = limit.expectedPercent()
@@ -59,6 +61,7 @@ struct LimitInfoPanel: View {
             }
             if let expected { summary(expected) }
             LimitBar(limit: limit, flagged: flagged).frame(height: 12)
+            LimitChart(usage: usage, limit: limit, samples: samples)
             Divider()
             row("현재 사용률", UsageFormat.percent(limit.percent), color: flagged ? RingGaugeView.alert : .primary,
                 note: limit.percent > (expected ?? 100) ? "막대의 채워진 부분 전체입니다. 밝은 쪽이 적정을 넘은 양입니다."
@@ -72,7 +75,7 @@ struct LimitInfoPanel: View {
                 note: limit.resetsAt.map { "\(UsageFormat.remaining(until: $0)) 남음" })
         }
         .padding(20)
-        .frame(width: 400)
+        .frame(width: 440)
     }
 
     private static func format(_ d: Date) -> String {

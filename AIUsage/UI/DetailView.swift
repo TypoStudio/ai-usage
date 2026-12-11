@@ -43,7 +43,7 @@ struct DetailView: View {
                 Text("켜진 계정이 없습니다. 설정에서 계정을 켜세요.").foregroundStyle(.secondary).font(.callout)
             }
             ForEach(configs) { c in
-                AccountCard(usage: model.usage(for: c), threshold: threshold, login: p == .claude ? { loginTarget = c } : nil)
+                AccountCard(usage: model.usage(for: c), threshold: threshold, history: model.history, login: p == .claude ? { loginTarget = c } : nil)
                     .contextMenu {
                         if p == .claude { Button("앱에서 로그인…") { loginTarget = c } }
                         Button("터미널 명령 복사") {
@@ -79,6 +79,7 @@ struct DetailView: View {
 struct AccountCard: View {
     var usage: AccountUsage
     var threshold: Double
+    var history = UsageHistory()
     /// Claude 계정: 앱 자체 OAuth 로그인 시트를 연다
     var login: (() -> Void)? = nil
 
@@ -174,7 +175,7 @@ struct AccountCard: View {
                 .lineLimit(1)
                 .frame(width: 130, alignment: .trailing)
                 .hoverTip(l.resetsAt.map { String(localized: "리셋 시각: \($0.formatted(date: .complete, time: .standard))") } ?? "")
-            LimitInfoButton(usage: usage, limit: l, flagged: flagged)
+            LimitInfoButton(usage: usage, limit: l, flagged: flagged, samples: history.current(account: usage.id, limit: l))
         }
     }
 }

@@ -1470,6 +1470,38 @@
         }
       }
     },
+    "실제": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際"
+          }
+        }
+      }
+    },
+    "실제 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際 %@"
+          }
+        }
+      }
+    },
     "실행": {
       "localizations": {
         "en": {
@@ -1662,6 +1694,22 @@
         }
       }
     },
+    "예상 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予想 %@"
+          }
+        }
+      }
+    },
     "예상 소진 시각": {
       "localizations": {
         "en": {
@@ -1774,6 +1822,22 @@
         }
       }
     },
+    "이 속도면": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At this rate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このペースだと"
+          }
+        }
+      }
+    },
     "이 속도면 %@ 소진 (%@ 남음)": {
       "localizations": {
         "en": {
@@ -1818,6 +1882,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "使い切りました"
+          }
+        }
+      }
+    },
+    "이번 기간 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage this period"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の使用率"
           }
         }
       }
@@ -1962,6 +2042,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "適用中…"
+          }
+        }
+      }
+    },
+    "적정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On pace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安"
+          }
+        }
+      }
+    },
+    "적정 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On pace %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 %@"
           }
         }
       }
@@ -2410,6 +2522,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "흐린 선은 앱이 기록하기 전 구간이라 시작점과 바로 이은 것입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The faint line covers time before the app started recording; it just connects to the start."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄い線はアプリが記録を始める前の区間で、開始点と直接つないだものです。"
           }
         }
       }

@@ -30,4 +30,28 @@ enum DemoData {
         let configs = items.map { AccountConfig(id: $0.id, provider: $0.provider, label: $0.label, enabled: true) }
         return (configs, Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) }))
     }
+
+    /// 그래프용 가짜 기록: 기간 시작부터 지금 값까지 조금씩 들쭉날쭉하게
+    static func history(_ usages: [AccountUsage]) -> UsageHistory {
+        var h = UsageHistory()
+        for u in usages {
+            for i in 1...24 {
+                var past = u
+                past.limits = u.limits.map { l in
+                    let f = Double(i) / 24
+                    var l = l
+                    l.percent *= min(1, max(0, f + 0.06 * sin(f * 14) * (1 - f)))
+                    return l
+                }
+                for l in past.limits {
+                    guard let start = l.windowStart, let now = u.fetchedAt else { continue }
+                    var one = past
+                    one.limits = [l]
+                    one.fetchedAt = start.addingTimeInterval(now.timeIntervalSince(start) * Double(i) / 24)
+                    h.record(one)
+                }
+            }
+        }
+        return h
+    }
 }

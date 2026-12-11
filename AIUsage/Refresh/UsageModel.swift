@@ -17,6 +17,9 @@ final class UsageModel: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     @Published private(set) var isRefreshing = false
     @Published var snapshotError: String?
+    /// 이번 기간의 사용률 기록 (상세 패널 그래프). 앱만 읽고 쓴다.
+    @Published private(set) var history = UsageHistory()
+    private static let historyURL = URL.applicationSupportDirectory.appending(path: "AIUsage/history.json")
 
     private var timer: Timer?
     /// 429 백오프: 계정별 다음 허용 시각과 현재 지연
@@ -39,11 +42,13 @@ final class UsageModel: ObservableObject {
         providerOrder = saved + ProviderKind.allCases.filter { !saved.contains($0) }
         if isDemo {
             (accounts, usages) = DemoData.make()
+            history = DemoData.history(Array(usages.values))
             lastUpdated = Date()
             return
         }
         accounts = AccountStore.merge(AccountStore.load(), discovered: AccountDiscovery.discover())
         AccountStore.save(accounts)
+        history = UsageHistory.load(from: Self.historyURL)
         // 이전 스냅샷으로 먼저 채워 둔다
         for u in SnapshotStore.load().accounts { usages[u.id] = u }
     }
@@ -135,7 +140,9 @@ final class UsageModel: ObservableObject {
         rawResponses[id] = nil
         backoff[id] = nil
         updateAccounts(accounts.filter { $0.id != id })
+        history.remove(account: id)
         if isDemo { return }
+        try? history.save(to: Self.historyURL)
         Notifier.evaluate(enabledAccounts.map(usage(for:)))
         // 진행 중인 갱신이 토큰을 다시 쓰지 않도록 끝난 뒤에 지운다
         Task {
@@ -199,8 +206,17 @@ final class UsageModel: ObservableObject {
             refreshWaiters.removeAll()
             for waiter in waiters { waiter.resume() }
             writeSnapshot(force: false)
+            recordHistory()
             Notifier.evaluate(enabledAccounts.map(usage(for:)))
         }
+    }
+
+    private func recordHistory() {
+        var h = history
+        for c in enabledAccounts { h.record(usage(for: c)) }
+        guard h != history else { return }
+        history = h
+        try? h.save(to: Self.historyURL)
     }
 
     private func resolveVersions() async {
