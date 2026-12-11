@@ -846,6 +846,22 @@
         }
       }
     },
+    "리셋 시각: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resets: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット日時: %@"
+          }
+        }
+      }
+    },
     "리셋까지 %@": {
       "localizations": {
         "en": {
@@ -862,18 +878,18 @@
         }
       }
     },
-    "리셋까지 남은 시간 / 이 속도면 리셋 때 사용률": {
+    "리셋까지 남은 시간": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time until reset / usage at reset at this rate"
+            "value": "Time until reset"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リセットまでの時間 / このペースでのリセット時の使用率"
+            "value": "リセットまでの時間"
           }
         }
       }
@@ -1358,6 +1374,22 @@
         }
       }
     },
+    "아직 리셋 때 사용률을 예상할 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough data yet to project usage at reset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット時の使用率はまだ予想できません"
+          }
+        }
+      }
+    },
     "아직 받은 응답이 없습니다.": {
       "localizations": {
         "en": {
@@ -1742,6 +1774,22 @@
         }
       }
     },
+    "적정 사용률: 리셋까지 고르게 쓸 때 지금 있어야 할 위치": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-pace usage: where you should be now to last evenly until the reset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安の使用率: リセットまで均等に使う場合の現時点の位置"
+          }
+        }
+      }
+    },
     "전체 계정 사용량": {
       "localizations": {
         "en": {
@@ -1802,6 +1850,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "今すぐインストール"
+          }
+        }
+      }
+    },
+    "지금 속도로 계속 쓸 때 리셋 시점의 예상 사용률": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected usage at reset if you keep this rate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このペースで使い続けた場合のリセット時の予想使用率"
           }
         }
       }
@@ -2062,18 +2126,18 @@
         }
       }
     },
-    "현재 사용률 / 적정 사용률": {
+    "현재 사용률": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Current usage / on-pace usage"
+            "value": "Current usage"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在の使用率 / 目安の使用率"
+            "value": "現在の使用率"
           }
         }
       }

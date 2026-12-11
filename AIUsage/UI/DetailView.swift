@@ -135,12 +135,21 @@ struct AccountCard: View {
         }
     }
 
-    /// 예상 열의 도움말: 리셋 전에 다 쓸 것 같으면 그 시각
+    /// 예상 열의 도움말: 리셋 전에 다 쓸 것 같으면 그 시각도 알려 준다
     private func forecastHelp(_ l: Limit) -> String {
-        if case let .runsOut(date)? = usage.fetchedAt.flatMap({ l.forecast(measuredAt: $0) }) {
-            return String(localized: "이 속도면 \(date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())) 소진 (\(UsageFormat.remaining(until: date)) 남음)")
+        guard let fetchedAt = usage.fetchedAt, l.projectedPercent(measuredAt: fetchedAt) != nil else {
+            return String(localized: "아직 리셋 때 사용률을 예상할 수 없습니다")
         }
-        return String(localized: "리셋까지 남은 시간 / 이 속도면 리셋 때 사용률")
+        let base = String(localized: "지금 속도로 계속 쓸 때 리셋 시점의 예상 사용률")
+        guard case let .runsOut(date)? = l.forecast(measuredAt: fetchedAt) else { return base }
+        return base + "\n" + String(localized: "이 속도면 \(date.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute())) 소진 (\(UsageFormat.remaining(until: date)) 남음)")
+    }
+
+    private func valueColumn(_ text: String, width: CGFloat, color: Color = .secondary, help: String) -> some View {
+        Text(verbatim: text).font(.caption.monospacedDigit()).foregroundStyle(color).lineLimit(1)
+            .frame(width: width, alignment: .trailing)
+            .contentShape(Rectangle())
+            .help(help)
     }
 
     private func limitRow(_ l: Limit) -> some View {
@@ -166,26 +175,21 @@ struct AccountCard: View {
                 }
             }
             .frame(height: 6)
-            // 현재 사용률 / 적정 사용률
-            (Text(UsageFormat.percent(l.percent)).foregroundStyle(flagged ? RingGaugeView.alert : .primary)
-                + Text(verbatim: " / \(l.expectedPercent().map(UsageFormat.percent) ?? "-")").foregroundStyle(.secondary))
-                .font(.caption.monospacedDigit()).lineLimit(1)
-                .frame(width: 74, alignment: .trailing)
-                .help("현재 사용률 / 적정 사용률")
-            // 리셋까지 남은 시간 / 리셋 때 예상 사용률 (100% 를 넘으면 리셋 전에 다 쓴다)
+            valueColumn(UsageFormat.percent(l.percent), width: 36, color: flagged ? RingGaugeView.alert : .primary,
+                        help: String(localized: "현재 사용률"))
+            valueColumn(l.expectedPercent().map(UsageFormat.percent) ?? "-", width: 36,
+                        help: String(localized: "적정 사용률: 리셋까지 고르게 쓸 때 지금 있어야 할 위치"))
+            valueColumn(UsageFormat.remaining(until: l.resetsAt), width: 54, help: String(localized: "리셋까지 남은 시간"))
+            // 100% 를 넘으면 리셋 전에 다 쓴다
             let projected = usage.fetchedAt.flatMap { l.projectedPercent(measuredAt: $0) }
-            (Text(verbatim: "\(UsageFormat.remaining(until: l.resetsAt)) / ").foregroundStyle(.secondary)
-                + Text(verbatim: projected.map(UsageFormat.percent) ?? "-")
-                    .foregroundStyle((projected ?? 0) > 100 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)))
-                .font(.caption.monospacedDigit()).lineLimit(1)
-                .frame(width: 98, alignment: .trailing)
-                .help(forecastHelp(l))
+            valueColumn(projected.map(UsageFormat.percent) ?? "-", width: 40, color: (projected ?? 0) > 100 ? .orange : .secondary,
+                        help: forecastHelp(l))
             // 정확한 리셋 일시 (시스템 언어·시간대 형식, 예: 9월 24일 (목) 오전 9:00)
             Text(l.resetsAt.map { $0.formatted(.dateTime.month().day().weekday(.abbreviated).hour().minute()) } ?? "-")
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(width: 130, alignment: .trailing)
-                .help(l.resetsAt.map { $0.formatted(date: .complete, time: .standard) } ?? "")
+                .help(l.resetsAt.map { String(localized: "리셋 시각: \($0.formatted(date: .complete, time: .standard))") } ?? "")
         }
     }
 }
