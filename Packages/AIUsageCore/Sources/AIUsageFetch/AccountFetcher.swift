@@ -10,8 +10,10 @@ public enum AccountFetcher {
         public var claude: String
         public var codex: String
         public var agy: String
-        public init(claude: String = "2.0.0", codex: String = "0.100.0", agy: String = "1.3.4") {
+        public var agyPath: String?
+        public init(claude: String = "2.0.0", codex: String = "0.100.0", agy: String = "1.3.4", agyPath: String? = nil) {
             self.claude = claude; self.codex = codex; self.agy = agy
+            self.agyPath = agyPath
         }
     }
 
@@ -19,7 +21,7 @@ public enum AccountFetcher {
         async let c = ClaudeFetcher.version(claudePath: Shell.locate("claude", override: claudePath))
         async let x = CodexFetcher.version(codexPath: Shell.locate("codex", override: codexPath))
         async let a = AntigravityFetcher.version(agyPath: Shell.locate("agy", override: agyPath))
-        return await Versions(claude: c, codex: x, agy: a)
+        return await Versions(claude: c, codex: x, agy: a, agyPath: agyPath)
     }
 
     /// 계정을 목록에서 지울 때 앱이 따로 저장해 둔 자격증명(앱 전용 키체인 항목)을 지운다.
@@ -36,7 +38,7 @@ public enum AccountFetcher {
         switch provider {
         case .claude: return await fetchClaude(dir: dir, version: versions.claude)
         case .codex: return await CodexFetcher.fetch(dir: dir, version: versions.codex)
-        case .antigravity: return await AntigravityFetcher.fetch(dir: dir, version: versions.agy)
+        case .antigravity: return await AntigravityFetcher.fetch(dir: dir, version: versions.agy, agyPath: versions.agyPath)
         }
     }
 

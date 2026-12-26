@@ -102,8 +102,22 @@ private struct AccountsTab: View {
         panel.canChooseFiles = false
         panel.showsHiddenFiles = true
         panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
-        panel.message = String(localized: ".claude.json 또는 auth.json 이 있는 설정 디렉토리를 고르세요.")
-        if panel.runModal() == .OK, let url = panel.url { model.addManual(path: url.path) }
+        panel.message = String(localized: "Antigravity는 ~/.gemini 또는 그 안의 antigravity-cli 폴더를 선택하세요. Claude와 Codex는 .claude.json 또는 auth.json이 있는 설정 폴더를 선택하세요.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let alert = NSAlert()
+        guard let account = AccountDiscovery.manualAccount(at: url) else {
+            alert.messageText = String(localized: "선택한 폴더에서 계정을 찾을 수 없습니다.")
+            alert.informativeText = panel.message
+            alert.runModal()
+            return
+        }
+        if model.accounts.contains(where: { $0.id == account.path && $0.enabled }) {
+            alert.messageText = String(localized: "이미 켜져 있는 계정입니다.")
+            alert.informativeText = account.path
+            alert.runModal()
+            return
+        }
+        model.addManual(account)
     }
 }
 
@@ -166,7 +180,7 @@ private struct GeneralTab: View {
             ))
             TextField("claude 경로", text: $claudePath, prompt: Text(Shell.locate("claude", override: nil) ?? String(localized: "자동 탐색")))
             TextField("codex 경로", text: $codexPath, prompt: Text(Shell.locate("codex", override: nil) ?? String(localized: "자동 탐색")))
-            TextField("agy 경로", text: $agyPath, prompt: Text(Shell.locate("agy", override: nil) ?? String(localized: "자동 탐색")))
+            TextField("agy 실행 파일 경로", text: $agyPath, prompt: Text(Shell.locate("agy", override: nil) ?? String(localized: "자동 탐색")))
             LabeledContent("스냅샷 파일") {
                 Button("Finder에서 보기") {
                     if let url = SnapshotStore.fileURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }

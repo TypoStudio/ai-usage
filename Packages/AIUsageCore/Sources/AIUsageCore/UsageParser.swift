@@ -74,20 +74,34 @@ public enum UsageParser {
                            workspaceID: obj["account_id"] as? String, limits: limits)
     }
 
-    /// `POST https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary` 응답 (Antigravity).
+    /// `agy usage --json`의 command.data 또는 기존 retrieveUserQuotaSummary 응답.
     /// `groups[].buckets[]` 의 `remainingFraction` 은 남은 비율이라 사용률은 `1 - remainingFraction`.
     /// 링: gemini-5h 바깥, gemini-weekly 가운데, 3p-weekly(Claude·GPT) 안쪽.
     public static func parseAntigravity(_ data: Data, plan: String?) throws -> ParsedUsage {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw UsageParseError.invalid(snippet(data))
         }
-        guard let groups = obj["groups"] as? [[String: Any]] else {
+        let command = obj["command"] as? [String: Any]
+        let payload: [String: Any]
+        if let command {
+            guard command["name"] as? String == "usage", obj["status"] as? String == "SUCCESS",
+                  let data = command["data"] as? [String: Any] else {
+                throw UsageParseError.invalid(errorMessage(obj) ?? "agy usage")
+            }
+            payload = data
+        } else {
+            payload = obj
+        }
+        guard let groups = payload["groups"] as? [[String: Any]] else {
             throw UsageParseError.invalid(errorMessage(obj) ?? snippet(data))
         }
         var limits: [Limit] = []
         for g in groups {
             for b in g["buckets"] as? [[String: Any]] ?? [] {
-                let id = b["bucketId"] as? String ?? "?"
+                let fraction = number(b["remaining_fraction"] ?? b["remainingFraction"])
+                guard let id = (b["id"] ?? b["bucketId"]) as? String,
+                      let remaining = fraction ?? (command == nil ? 1 : nil),
+                      (0...1).contains(remaining) else { continue }
                 let ring: RingSlot? = switch id {
                 case "gemini-5h": .outer
                 case "gemini-weekly": .middle
@@ -95,10 +109,12 @@ public enum UsageParser {
                 default: nil
                 }
                 let window: TimeInterval? = id.hasSuffix("-5h") ? Limit.fiveHours : id.hasSuffix("-weekly") ? Limit.week : nil
-                limits.append(Limit(name: id, percent: (1 - (number(b["remainingFraction"]) ?? 1)) * 100,
-                                    resetsAt: (b["resetTime"] as? String).flatMap(parseISO), ring: ring, window: window))
+                limits.append(Limit(name: id, percent: (1 - remaining) * 100,
+                                    resetsAt: ((b["reset_time"] ?? b["resetTime"]) as? String).flatMap(parseISO),
+                                    ring: ring, window: window))
             }
         }
+        guard !limits.isEmpty else { throw UsageParseError.invalid("agy usage") }
         limits.sort { ($0.ring?.rawValue ?? 9) < ($1.ring?.rawValue ?? 9) }
         return ParsedUsage(plan: plan, warning: nil, workspaceID: nil, limits: limits)
     }

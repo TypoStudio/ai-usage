@@ -161,8 +161,55 @@ import Testing
     }
 }
 
-@Test func antigravityDiscoveryAndLabel() {
-    #expect(AccountDiscovery.defaultLabel(provider: .antigravity, path: "/Users/a/.gemini") == "agy")
+@Test func antigravityDiscoveryAndLabel() throws {
+    let fm = FileManager.default
+    let home = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? fm.removeItem(at: home) }
+    let root = home.appendingPathComponent(".gemini")
+    let cli = root.appendingPathComponent("antigravity-cli")
+    try fm.createDirectory(at: root, withIntermediateDirectories: true)
+    #expect(AccountDiscovery.manualAccount(at: root) == nil)
+    try Data().write(to: cli)
+    #expect(AccountDiscovery.discover(home: home).isEmpty)
+    #expect(AccountDiscovery.manualAccount(at: cli) == nil)
+    try fm.removeItem(at: cli)
+    try fm.createDirectory(at: cli, withIntermediateDirectories: false)
+    let expected = DiscoveredAccount(provider: .antigravity, path: root.path)
+    #expect(AccountDiscovery.discover(home: home) == [expected])
+    #expect(AccountDiscovery.manualAccount(at: root) == expected)
+    #expect(AccountDiscovery.manualAccount(at: cli) == expected)
+    #expect(AccountDiscovery.defaultLabel(provider: .antigravity, path: root.path) == "agy")
+}
+
+@Test func antigravityCLIUsage() async throws {
+    let cli = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: cli) }
+    let script = """
+    #!/bin/sh
+    [ "$*" = "usage --json" ] || { echo 'unexpected arguments'; exit 1; }
+    echo '{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"buckets":[
+      {"id":"gemini-weekly","remaining_fraction":0.00416,"reset_time":"2027-01-01T12:37:29Z"}
+    ]}]}}}'
+    """
+    try script.write(to: cli, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: cli.path)
+    let result = await AccountFetcher.fetch(provider: .antigravity, dir: "/tmp/.gemini", versions: .init(agyPath: cli.path))
+    guard case let .ok(u, _, _) = result else { Issue.record("agy usage failed"); return }
+    let weekly = try #require(u.limits.first)
+    #expect(weekly.name == "gemini-weekly")
+    #expect(weekly.ring == .middle)
+    #expect(weekly.window == Limit.week)
+    #expect(abs(weekly.percent - 99.584) < 0.001)
+    #expect(weekly.resetsAt == UsageParser.parseISO("2027-01-01T12:37:29Z"))
+}
+
+@Test func antigravityRejectsInvalidUsage() {
+    for json in [
+        #"{"status":"ERROR","command":{"name":"usage","data":{"groups":[]}}}"#,
+        #"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"buckets":[{"id":"gemini-weekly"}]}]}}}"#
+    ] {
+        #expect(throws: UsageParseError.self) { try UsageParser.parseAntigravity(Data(json.utf8), plan: nil) }
+    }
 }
 
 @Test func discoversDefaultClaudeDir() throws {
@@ -173,6 +220,7 @@ import Testing
     #expect(AccountDiscovery.discover(home: home).isEmpty)  // ~/.claude.json 없음
     FileManager.default.createFile(atPath: home.appendingPathComponent(".claude.json").path, contents: Data())
     #expect(AccountDiscovery.discover(home: home).map(\.path) == [dir.path])
+    #expect(AccountDiscovery.manualAccount(at: dir)?.provider == .claude)
     #expect(AccountDiscovery.claudeConfigFile(dir: dir.path) == home.appendingPathComponent(".claude.json").path)
 
     // 설정 마법사 이후처럼 ~/.claude 가 계정 디렉토리 링크면 중복으로 잡지 않는다
@@ -194,6 +242,7 @@ import Testing
     let found = AccountDiscovery.discover(home: home)
     #expect(found.map(\.path) == [dir.path])
     #expect(found.map(\.provider) == [.codex])
+    #expect(AccountDiscovery.manualAccount(at: dir)?.provider == .codex)
 
     // 설정 마법사 이후처럼 ~/.codex 가 계정 디렉토리 링크면 중복으로 잡지 않는다
     try FileManager.default.removeItem(at: dir)

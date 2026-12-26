@@ -85,18 +85,24 @@ final class UsageModel: ObservableObject {
     }
 
     func rediscover() {
-        updateAccounts(AccountStore.merge(accounts, discovered: AccountDiscovery.discover()))
+        let merged = AccountStore.merge(accounts, discovered: AccountDiscovery.discover())
+        guard merged != accounts else { return }
+        updateAccounts(merged)
+        refresh()
     }
 
-    func addManual(path: String) {
-        let isClaude = FileManager.default.fileExists(atPath: AccountDiscovery.claudeConfigFile(dir: path))
-        let isCodex = FileManager.default.fileExists(atPath: "\(path)/auth.json")
-        guard isClaude || isCodex, !accounts.contains(where: { $0.id == path }) else { return }
-        AccountStore.removed.remove(path)
-        let p: ProviderKind = isClaude ? .claude : .codex
-        updateAccounts(accounts + [AccountConfig(id: path, provider: p,
-                                                 label: AccountDiscovery.defaultLabel(provider: p, path: path),
-                                                 enabled: true, manual: true)])
+    func addManual(_ account: DiscoveredAccount) {
+        let path = account.path, p = account.provider
+        if !isDemo { AccountStore.removed.remove(path) }
+        var updated = accounts
+        if let i = updated.firstIndex(where: { $0.id == path }) {
+            updated[i].enabled = true
+        } else {
+            updated.append(AccountConfig(id: path, provider: p,
+                                         label: AccountDiscovery.defaultLabel(provider: p, path: path),
+                                         enabled: true, manual: true))
+        }
+        updateAccounts(updated)
         refresh()
     }
 
@@ -220,8 +226,8 @@ final class UsageModel: ObservableObject {
     }
 
     private func resolveVersions() async {
-        guard versions == nil else { return }
         let d = UserDefaults.standard
+        guard versions == nil || versions?.agyPath != d.string(forKey: Prefs.agyPath) else { return }
         versions = await AccountFetcher.versions(claudePath: d.string(forKey: Prefs.claudePath), codexPath: d.string(forKey: Prefs.codexPath),
                                                  agyPath: d.string(forKey: Prefs.agyPath))
     }
@@ -237,7 +243,8 @@ final class UsageModel: ObservableObject {
         let now = Date()
         switch outcome {
         case let .ok(parsed, email, raw):
-            u.email = email ?? u.email
+            // agy usage는 이메일을 생략한다. 이전 로그인 계정의 주소를 함께 표시하지 않는다.
+            u.email = config.provider == .antigravity ? email : (email ?? u.email)
             u.plan = parsed.plan; u.warning = parsed.warning; u.workspaceID = parsed.workspaceID
             u.limits = parsed.limits; u.status = .ok; u.error = nil; u.fetchedAt = now
             rawResponses[config.id] = prettyJSON(raw)

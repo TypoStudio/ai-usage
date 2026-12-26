@@ -120,18 +120,50 @@
         }
       }
     },
-    ".claude.json 또는 auth.json 이 있는 설정 디렉토리를 고르세요.": {
+    "Antigravity는 ~/.gemini 또는 그 안의 antigravity-cli 폴더를 선택하세요. Claude와 Codex는 .claude.json 또는 auth.json이 있는 설정 폴더를 선택하세요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a config directory that contains .claude.json or auth.json."
+            "value": "For Antigravity, choose ~/.gemini or its antigravity-cli folder. For Claude or Codex, choose a config folder containing .claude.json or auth.json."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": ".claude.json または auth.json がある設定ディレクトリを選んでください。"
+            "value": "Antigravity は ~/.gemini またはその中の antigravity-cli フォルダを選択してください。Claude と Codex は .claude.json または auth.json がある設定フォルダを選択してください。"
+          }
+        }
+      }
+    },
+    "선택한 폴더에서 계정을 찾을 수 없습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account found in the selected folder."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したフォルダにアカウントが見つかりません。"
+          }
+        }
+      }
+    },
+    "이미 켜져 있는 계정입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account is already enabled."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはすでに有効です。"
           }
         }
       }
@@ -395,18 +427,50 @@
         }
       }
     },
-    "agy 경로": {
+    "agy 실행 파일 경로": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "agy path"
+            "value": "agy executable path"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "agy のパス"
+            "value": "agy 実行ファイルのパス"
+          }
+        }
+      }
+    },
+    "agy 사용량 조회 시간이 초과되었습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agy usage request timed out."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy の使用量の取得がタイムアウトしました。"
+          }
+        }
+      }
+    },
+    "사용량을 가져오지 못했습니다. 터미널에서 agy usage를 확인하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not retrieve usage. Run agy usage in Terminal to check."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用量を取得できませんでした。ターミナルで agy usage を実行して確認してください。"
           }
         }
       }

@@ -31,7 +31,7 @@ A macOS **desktop widget** that shows the usage limits of several **Claude Code*
 - 🔴 **Alert colors** — a ring turns red past your threshold (default 90%). A dashed gray gauge means the token expired or the request failed.
 - 🔎 **Auto-discovery** — finds the default `~/.claude` and `~/.codex` plus `~/.claude-*` and `~/.codex-*` config directories. Turn accounts on or off, reorder, or delete them in Settings.
 - 🗂️ **Authentication environments** — create separate Claude Code or Codex account folders in Settings, with shared preferences, a change preview, and a backup before setup. New environments appear in the account list before login.
-- 🪐 **Antigravity too** — the `agy` CLI account shows up as a third provider with its Gemini and Claude/GPT weekly and 5-hour pools, read from agy's own sign-in.
+- 🪐 **Antigravity** — shows the limits reported by `agy usage --json`. To restore a removed account, open **Settings → Accounts → Add Path…** and choose `~/.gemini` or `~/.gemini/antigravity-cli`.
 - 🔑 **Automatic token refresh** — sign in once per Claude account inside the app; it then keeps its own OAuth session alive (the way CLIProxyAPI does) and never touches Claude Code's credentials. Codex tokens are refreshed the same way the Codex CLI does.
 - 🔔 **Notifications** — once when a limit crosses the threshold, when Codex workspace credits run out, and when a token refresh fails.
 - 🪟 **Detail window** — every account with each limit, its percentage, time left, and the exact reset date and time.
@@ -169,7 +169,7 @@ If you like this app, you can support it with a cup of coffee ☕
 - 🔴 **경고 색** — 임계치(기본 90%)를 넘은 링은 빨갛게 바뀝니다. 회색 점선 게이지는 토큰 만료나 요청 실패입니다.
 - 🔎 **계정 자동 탐지** — 기본 `~/.claude`·`~/.codex`와 `~/.claude-*`, `~/.codex-*` 설정 디렉토리를 찾습니다. 설정에서 켜고 끄고, 순서를 바꾸고, 삭제할 수 있습니다.
 - 🗂️ **인증 환경 생성** — 설정에서 Claude Code·Codex의 계정별 폴더와 공통 설정을 구성합니다. 변경 미리보기와 백업을 제공하며, 로그인 전에도 새 환경을 계정 목록에 표시합니다.
-- 🪐 **Antigravity 도** — `agy` CLI 계정이 세 번째 프로바이더로 잡혀 Gemini·Claude/GPT 의 주간·5시간 풀을 보여 줍니다. agy 의 로그인 정보를 그대로 읽습니다.
+- 🪐 **Antigravity** — `agy usage --json`에서 제공하는 한도를 표시합니다. 삭제한 계정은 **설정 → 계정 → 경로 추가…**에서 `~/.gemini` 또는 `~/.gemini/antigravity-cli`를 선택해 복구할 수 있습니다.
 - 🔑 **토큰 자동 갱신** — Claude 계정마다 앱에서 한 번 로그인하면 앱이 자기 OAuth 세션을 스스로 유지합니다(CLIProxyAPI 방식). Claude Code 의 자격 증명은 건드리지 않습니다. Codex 토큰은 codex CLI 와 같은 방식으로 갱신합니다.
 - 🔔 **알림** — 한도가 임계치를 넘을 때, Codex 워크스페이스 크레딧이 떨어질 때, 토큰 갱신이 실패할 때 한 번씩 알립니다.
 - 🪟 **상세 창** — 모든 계정의 한도별 퍼센트, 남은 시간, 정확한 리셋 일시.

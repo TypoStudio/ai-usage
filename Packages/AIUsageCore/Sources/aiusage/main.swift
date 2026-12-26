@@ -6,7 +6,7 @@ import Foundation
 // `aiusage mcp`  — 같은 것을 MCP(stdio) 서버로. 도구 `get_usage` 하나, 선택 인자 `provider` (claude|codex).
 // 앱 설정(라벨·순서·켜짐·실행 파일 경로)이 있으면 그대로 따르고, 없으면 `~/.claude-*`, `~/.codex-*` 를 탐지한다.
 
-let version = "0.1.7"
+let version = "0.1.15"
 /// 앱 설정 (라벨·순서·켜짐·실행 파일 경로)
 func prefs() -> UserDefaults? { UserDefaults(suiteName: "com.typostudio.aiusage") }
 

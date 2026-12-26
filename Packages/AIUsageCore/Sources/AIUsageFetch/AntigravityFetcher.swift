@@ -3,6 +3,7 @@ import Foundation
 
 /// Antigravity CLI(`agy`) 사용량.
 ///
+/// `agy usage --json` 으로 현재 CLI 세션을 사용한다. 아래는 이 명령이 없는 구버전용이다.
 /// - 토큰: agy 가 키체인(service `gemini`, account `antigravity`)에 go-keyring 형식으로 둔다
 ///   (`go-keyring-base64:` 접두사 + base64 JSON `{token:{access_token,refresh_token,expiry}, id_token}`).
 ///   `~/.gemini/oauth_creds.json` 은 agy 가 갱신하지 않는 옛 파일이라 읽지 않는다.
@@ -48,7 +49,22 @@ public enum AntigravityFetcher {
         return v.isEmpty ? "1.3.4" : v
     }
 
-    public static func fetch(dir: String, version: String) async -> FetchOutcome {
+    public static func fetch(dir: String, version: String, agyPath: String? = nil) async -> FetchOutcome {
+        if let executable = Shell.locate("agy", override: agyPath) {
+            let result = await Shell.run(executable, ["usage", "--json"], timeout: 20)
+            if result.timedOut {
+                return .failed(String(localized: "agy 사용량 조회 시간이 초과되었습니다."), email: nil, raw: nil)
+            }
+            // 구버전은 명령을 인식하지 못하면 JSON 없이 종료한다.
+            if result.status == 0 || !result.stdout.isEmpty {
+                guard result.status == 0,
+                      let parsed = try? UsageParser.parseAntigravity(result.stdout, plan: nil) else {
+                    return .failed(String(localized: "사용량을 가져오지 못했습니다. 터미널에서 agy usage를 확인하세요."),
+                                   email: nil, raw: result.stdout)
+                }
+                return .ok(parsed, email: nil, raw: result.stdout)
+            }
+        }
         guard var token = await readToken() else {
             return .expired(String(localized: "agy 로그인 정보가 없습니다 — 터미널에서 agy 를 실행해 로그인하세요"), email: nil, raw: nil)
         }

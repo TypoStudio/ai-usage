@@ -17,10 +17,7 @@ public enum AccountDiscovery {
         var result: [DiscoveredAccount] = []
         for p in ProviderKind.allCases {
             if p == .antigravity {
-                let dir = home.appendingPathComponent(".gemini")
-                if FileManager.default.fileExists(atPath: dir.appendingPathComponent("antigravity-cli").path) {
-                    result.append(DiscoveredAccount(provider: p, path: dir.path))
-                }
+                if let account = antigravity(in: home.appendingPathComponent(".gemini")) { result.append(account) }
                 continue
             }
             // 기본 디렉토리. 설정 마법사가 계정 디렉토리로 링크해 둔 경우는 중복이라 건너뛴다.
@@ -39,6 +36,27 @@ public enum AccountDiscovery {
             result += dirs.map { DiscoveredAccount(provider: p, path: home.appendingPathComponent($0).path) }
         }
         return result
+    }
+
+    /// agy는 한 계정을 사용한다. 하위 폴더를 직접 골라도 자동 탐지와 같은 경로로 저장한다.
+    private static func antigravity(in directory: URL) -> DiscoveredAccount? {
+        let root = directory.lastPathComponent == "antigravity-cli" ? directory.deletingLastPathComponent() : directory
+        var isDirectory: ObjCBool = false
+        guard root.lastPathComponent == ".gemini",
+              FileManager.default.fileExists(atPath: root.appendingPathComponent("antigravity-cli").path,
+                                             isDirectory: &isDirectory), isDirectory.boolValue else { return nil }
+        return DiscoveredAccount(provider: .antigravity, path: root.path)
+    }
+
+    public static func manualAccount(at directory: URL) -> DiscoveredAccount? {
+        if let account = antigravity(in: directory) { return account }
+        if FileManager.default.fileExists(atPath: claudeConfigFile(dir: directory.path)) {
+            return DiscoveredAccount(provider: .claude, path: directory.path)
+        }
+        if FileManager.default.fileExists(atPath: directory.appendingPathComponent("auth.json").path) {
+            return DiscoveredAccount(provider: .codex, path: directory.path)
+        }
+        return nil
     }
 
     static let numberWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
